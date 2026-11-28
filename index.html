@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ASA 恐竜ブリーディング・ステータス管理ツール</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header-row">
+  <h2>ASA 恐竜ブリーディング・ステータス管理ツール</h2>
+  <div style="display:flex; gap:8px;">
+    <button id="calc-pair-btn" class="btn-ai">🧬 最適ペア自動計算</button>
+    <button id="copy-ai-btn" class="btn-ai">📋 AI相談用コピー</button>
+    <button id="open-traits-btn" class="btn-green">🧬 遺伝子特質一覧</button>
+    <button id="open-colors-btn" class="btn-orange">🎨 カラーコード一覧</button>
+    <button id="toggle-help-btn">📂 .ini保存場所</button>
+  </div>
+</div>
+
+<div id="pair-result-box" class="help-box" style="display:none; border-color:#2196f3;"></div>
+
+<div id="help-box" class="help-box" style="display:none;">
+  <p><strong>【PC / Steam版】エクスポートした .ini ファイルの保存先フォルダ：</strong></p>
+  <div class="path-row">
+    <code id="export-path">C:\Program Files (x86)\Steam\steamapps\common\ARK Survival Ascended\ShooterGame\Saved\DinoExports\</code>
+    <button id="copy-path-btn">パスをコピー</button>
+  </div>
+  <p class="help-note">※上記フォルダ内の「数字の羅列（プレイヤーID）フォルダ」の中に <code>DinoExport_〇〇.ini</code> が保存されています。</p>
+</div>
+
+<div id="drop-zone">ここにエクスポートした .ini ファイルをドラッグ＆ドロップ（またはクリックして選択）</div>
+<input type="file" id="file-input" multiple accept=".ini" style="display:none;">
+
+<div class="species-section">
+  <span class="species-label">▼ 恐竜の種類を選択（前提表示）</span>
+  <div class="species-row">
+    <div class="species-tabs" id="species-tabs"></div>
+    <div style="display:flex; gap:8px; margin-left:auto;">
+      <button id="delete-species-btn" class="btn-danger">この種類の恐竜をすべて削除</button>
+      <button id="delete-all-btn" class="btn-danger">全データを完全削除</button>
+    </div>
+  </div>
+</div>
+
+<div class="filter-panel">
+  <div class="filter-title" style="margin-bottom:0;">
+    <span id="toggle-filter-btn" style="cursor:pointer; user-select:none;">▼ 🔍 詳細絞り込み（クリックで開閉）</span>
+    <button id="reset-filters-btn">絞り込み条件をリセット</button>
+  </div>
+  <div class="filter-grid" id="filter-body" style="margin-top:10px;">
+    <div class="filter-group"><label>性別:</label><select id="f-gender"><option value="ALL">すべて</option><option value="M">オス ♂</option><option value="F">メス ♀</option></select></div>
+    <div class="filter-group"><label>Lv:</label><input type="number" id="f-lv-min" placeholder="最小"> ～ <input type="number" id="f-lv-max" placeholder="最大"></div>
+    <div class="filter-group"><label>体力:</label><input type="number" id="f-hp-min" placeholder="最小"> ～ <input type="number" id="f-hp-max" placeholder="最大"></div>
+    <div class="filter-group"><label>スタミナ:</label><input type="number" id="f-st-min" placeholder="最小"> ～ <input type="number" id="f-st-max" placeholder="最大"></div>
+    <div class="filter-group"><label>酸素量:</label><input type="number" id="f-ox-min" placeholder="最小"> ～ <input type="number" id="f-ox-max" placeholder="最大"></div>
+    <div class="filter-group"><label>食料:</label><input type="number" id="f-fd-min" placeholder="最小"> ～ <input type="number" id="f-fd-max" placeholder="最大"></div>
+    <div class="filter-group"><label>重量:</label><input type="number" id="f-wt-min" placeholder="最小"> ～ <input type="number" id="f-wt-max" placeholder="最大"></div>
+    <div class="filter-group"><label>近接(%):</label><input type="number" id="f-ml-min" placeholder="最小"> ～ <input type="number" id="f-ml-max" placeholder="最大"></div>
+    <div class="filter-group">
+      <label>カラーID:</label>
+      <input type="text" id="f-color-id" placeholder="例: 19,186" style="width:105px; padding:4px; background:#141617; color:#fff; border:1px solid #444; border-radius:4px;">
+    </div>
+    <div class="filter-group">
+      <label>カラーID範囲:</label>
+      <input type="number" id="f-cid-min" placeholder="最小"> ～ <input type="number" id="f-cid-max" placeholder="最大">
+    </div>
+    <div class="filter-group">
+      <label>取込日時:</label>
+      <input type="datetime-local" id="f-date-min"> ～ <input type="datetime-local" id="f-date-max">
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div id="count-display">表示中: 0 体</div>
+  <div style="display:flex; gap:6px;">
+    <button id="btn-mode-table" class="mode-btn active" onclick="toggleViewMode('TABLE')">📋 ステータス一覧</button>
+    <button id="btn-mode-matrix" class="mode-btn" onclick="toggleViewMode('MATRIX')">🎨 部位別カラー表 (R0〜R5)</button>
+  </div>
+</div>
+
+<table id="dino-table">
+  <thead>
+    <tr>
+      <th data-key="name">名前</th><th data-key="gender">性別</th><th data-key="level">Lv</th>
+      <th data-key="hp">体力</th><th data-key="stamina">スタミナ</th><th data-key="oxygen">酸素量</th>
+      <th data-key="food">食料</th><th data-key="weight">重量</th><th data-key="meleePct">近接攻撃力</th>
+      <th data-key="mutTotal">変異 (父/母)</th><th>カラーID (クリックでID検索)</th>
+      <th data-key="importedAt">取込日時</th><th>操作</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div id="color-matrix-wrap" style="display:none;"></div>
+
+<script src="colors.js"></script>
+<script src="colors_ext1.js"></script>
+<script src="colors_ext2.js"></script>
+<script src="colors_ui.js"></script>
+<script src="color_matrix.js"></script>
+<script src="traits.js"></script>
+<script src="traits_ui.js"></script>
+<script src="parser.js"></script>
+<script src="breeder.js"></script>
+<script src="table.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
