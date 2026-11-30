@@ -31,6 +31,7 @@ button.btn-orange { background: #b85d00; border-color: #e67e22; font-weight: bol
 button.btn-orange:hover { background: #d36b00; }
 button.btn-danger { background: #5c1e1e; }
 button.btn-del-row { padding: 3px 8px; background: #3a2020; color: #ff8a80; border: 1px solid #663333; }
+button.btn-edit-row { padding: 3px 8px; margin-right: 4px; background: #263c2a; color: #a5d6a7; border: 1px solid #4caf50; }
 button.mode-btn.active { background: #1565c0; border-color: #2196f3; font-weight: bold; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -56,6 +57,26 @@ td.text-center { text-align: center; }
 .modal-header h3 { margin: 0; font-size: 17px; color: #81c784; }
 .modal-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .modal-body { overflow-y: auto; flex: 1; }
+.dino-edit-dialog {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 900px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #4caf50;
+  border-radius: 10px;
+  background: #1c1f20;
+  color: #e8e6e3;
+}
+.dino-edit-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+.dino-edit-form { display: flex; flex-direction: column; gap: 12px; max-height: inherit; padding: 16px; }
+.dino-edit-form h3 { margin: 0; color: #81c784; }
+.dino-edit-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow-y: auto; }
+.dino-edit-fields label { display: flex; flex-direction: column; gap: 5px; color: #ddd; font-size: 13px; }
+.dino-edit-fields input, .dino-edit-fields select { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px; border: 1px solid #444; border-radius: 4px; background: #141617; color: #fff; font: inherit; }
+.dino-edit-error { min-height: 1.4em; margin: 0; color: #ff8a80; font-size: 13px; }
+.dino-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .matrix-grid { display: grid; gap: 10px; align-items: start; }
 .matrix-table th { background: #1565c0; color: #fff; padding: 4px 2px; font-size: 11px; cursor: default; }
 .matrix-table th.matrix-unused-th { background: #2a2d2f; color: #666; }
@@ -64,3 +85,6 @@ td.text-center { text-align: center; }
 .matrix-hit { background: #2e7d32; color: #fff; font-weight: bold; cursor: pointer; }
 .matrix-hit:hover { background: #43a047; }
 .matrix-unused { background: repeating-linear-gradient(45deg, #181a1b, #181a1b 2px, #232628 2px, #232628 4px); color: #444; }
+@media (min-width: 760px) {
+  .dino-edit-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

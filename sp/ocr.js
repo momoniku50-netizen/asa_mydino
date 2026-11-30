@@ -5,6 +5,11 @@ const runOcrButton = document.getElementById('run-ocr-btn');
 const ocrStatus = document.getElementById('ocr-status');
 const ocrForm = document.getElementById('ocr-entry-form');
 const ocrRegistration = document.getElementById('ocr-registration');
+const ocrMethodSelect = document.getElementById('ocr-method');
+const geminiApiKeyField = document.getElementById('gemini-api-key-field');
+const geminiApiKeyInput = document.getElementById('gemini-api-key');
+const GEMINI_API_KEY_STORAGE_KEY = 'asa_gemini_api_key_v1';
+const GEMINI_REQUEST_TIMEOUT_MS = 20_000;
 const imageCropControls = document.getElementById('image-crop-controls');
 const imageCropImage = document.getElementById('image-crop-image');
 const imageCropEditor = document.getElementById('image-crop-editor');
@@ -26,9 +31,276 @@ let colorCropCanvas = null;
 let ocrResultText = '';
 const NUMERIC_OCR_MARKER = '[NUMERIC OCR]';
 
+function isGeminiMode() {
+  return ocrMethodSelect.value === 'gemini';
+}
+
+function updateOcrModeControls() {
+  const geminiMode = isGeminiMode();
+  geminiApiKeyField.hidden = !geminiMode;
+  geminiApiKeyInput.required = geminiMode;
+  colorCropControls.hidden = geminiMode || !ocrImageCanvas;
+  runOcrButton.disabled = !selectedOcrFile ||
+    (geminiMode && !geminiApiKeyInput.value.trim());
+}
+
 function setOcrStatus(message, isError = false) {
   ocrStatus.textContent = message;
   ocrStatus.classList.toggle('error', isError);
+}
+
+function loadImageFile(file) {
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+  return new Promise((resolve, reject) => {
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(image);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('画像を開けませんでした。別の画像を選択してください。'));
+    };
+    image.src = url;
+  });
+}
+
+async function createGeminiImagePart(file) {
+  const image = ocrImageCanvas || await loadImageFile(file);
+  const imageWidth = image.naturalWidth || image.width;
+  const imageHeight = image.naturalHeight || image.height;
+  const scale = Math.min(1, 2048 / Math.max(imageWidth, imageHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(imageWidth * scale));
+  canvas.height = Math.max(1, Math.round(imageHeight * scale));
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Geminiに送る画像を準備できませんでした。');
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const [, data] = canvas.toDataURL('image/jpeg', 0.9).split(',');
+  if (!data) throw new Error('Geminiに送る画像を変換できませんでした。');
+  return { inlineData: { mimeType: 'image/jpeg', data } };
+}
+
+function validateGeminiResult(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Geminiの応答形式が正しくありません。');
+  }
+  const result = {};
+  for (const key of ['species', 'name']) {
+    if (typeof value[key] === 'string' && value[key].trim()) {
+      result[key] = value[key].trim();
+    }
+  }
+  if (value.gender === 'F' || value.gender === 'M') result.gender = value.gender;
+
+  const numericFields = {
+    level: number => Number.isInteger(number) && number >= 1,
+    hp: number => Number.isFinite(number) && number >= 0,
+    stamina: number => Number.isFinite(number) && number >= 0,
+    oxygen: number => Number.isFinite(number) && number >= 0,
+    food: number => Number.isFinite(number) && number >= 0,
+    weight: number => Number.isFinite(number) && number >= 0,
+    meleePct: number => Number.isFinite(number) && number >= 0,
+    mutMale: number => Number.isInteger(number) && number >= 0,
+    mutFemale: number => Number.isInteger(number) && number >= 0
+  };
+  for (const [key, isValid] of Object.entries(numericFields)) {
+    if (typeof value[key] === 'number' && isValid(value[key])) result[key] = value[key];
+  }
+
+  if (Array.isArray(value.colors) && value.colors.length === 6) {
+    result.colors = value.colors.map(id => {
+      if (id === 0) return 0;
+      if (Number.isInteger(id) && getAllArkColors().some(color => color.id === id)) return id;
+      return null;
+    });
+  }
+  return result;
+}
+
+function applyGeminiRegionMap(value) {
+  if (
+    typeof value.species !== 'string' ||
+    !Array.isArray(value.colors) ||
+    value.colors.length !== 6 ||
+    typeof getCreatureRegions !== 'function'
+  ) {
+    return value;
+  }
+  const activeRegions = new Set(getCreatureRegions(value.species));
+  return {
+    ...value,
+    colors: value.colors.map((colorId, index) =>
+      activeRegions.has(index) ? colorId : 0
+    )
+  };
+}
+
+function applyGeminiValues(value, models, usedModel) {
+  const parsed = validateGeminiResult(value);
+  ocrForm.reset();
+  const fieldKeys = [
+    'species', 'name', 'gender', 'level', 'hp', 'stamina', 'oxygen', 'food',
+    'weight', 'meleePct', 'mutMale', 'mutFemale'
+  ];
+  const missingFields = [];
+  const fieldLabels = {
+    species: '種類名',
+    name: '名前',
+    gender: '性別',
+    level: 'レベル',
+    hp: '体力',
+    stamina: 'スタミナ',
+    oxygen: '酸素量',
+    food: '食料',
+    weight: '重量',
+    meleePct: '近接攻撃力',
+    mutMale: '父の変異数',
+    mutFemale: '母の変異数'
+  };
+  for (const key of fieldKeys) {
+    if (parsed[key] !== undefined) ocrForm.elements.namedItem(key).value = parsed[key];
+    else missingFields.push(fieldLabels[key]);
+  }
+  if (parsed.colors) {
+    parsed.colors.forEach((id, index) => {
+      if (id !== null) ocrForm.elements.namedItem(`color${index}`).value = id;
+      else missingFields.push(`R${index}カラーID`);
+    });
+  } else {
+    missingFields.push('カラーID（R0〜R5）');
+  }
+  const failedModels = models.slice(0, models.indexOf(usedModel));
+  const fallbackNotice = failedModels.length
+    ? `${failedModels.join('、')}で解析できなかったため、${usedModel}で解析しました。`
+    : '';
+  const notice = [
+    fallbackNotice,
+    missingFields.length
+      ? `読み取れない項目があります（${missingFields.join('、')}）。登録前に確認してください。`
+      : '読み取れた項目を入力欄に反映しました。登録前に内容を確認してください。'
+  ].filter(Boolean).join(' ');
+  setOcrStatus(notice, missingFields.length > 0);
+}
+
+async function requestGeminiModel(model, apiKey, prompt, imagePart) {
+  const abortController = new AbortController();
+  const timeoutId = window.setTimeout(
+    () => abortController.abort(),
+    GEMINI_REQUEST_TIMEOUT_MS
+  );
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, imagePart] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        }),
+        signal: abortController.signal
+      }
+    );
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      payload = null;
+    }
+    if (!response.ok) {
+      const detail = payload && payload.error && payload.error.message;
+      throw new Error(detail || `Gemini APIでエラーが発生しました（HTTP ${response.status}）。`);
+    }
+    const responseText = payload && payload.candidates &&
+      payload.candidates[0] && payload.candidates[0].content &&
+      payload.candidates[0].content.parts &&
+      payload.candidates[0].content.parts.find(part => typeof part.text === 'string')?.text;
+    if (!responseText) {
+      const blockReason = payload && payload.promptFeedback && payload.promptFeedback.blockReason;
+      throw new Error(blockReason
+        ? `Geminiが画像を処理できませんでした（${blockReason}）。`
+        : 'Geminiから解析結果が返されませんでした。');
+    }
+    let parsed;
+    try {
+      parsed = JSON.parse(responseText);
+    } catch {
+      throw new Error('Geminiの応答をJSONとして読み取れませんでした。');
+    }
+    validateGeminiResult(parsed);
+    return parsed;
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error(`${model}への要求が20秒でタイムアウトしました。`);
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
+async function recognizeWithGemini(file, apiKey) {
+  const regionsHint = typeof ASA_COLOR_REGIONS !== 'undefined'
+    ? JSON.stringify(ASA_COLOR_REGIONS)
+    : '{}';
+  const prompt = [
+    '画像はARK: Survival Ascendedのクライオポッド内の恐竜情報画面です。',
+    '最初に画面上部のタイトル行を確認してください。タイトルは「名前 - LVL レベル (種類名)」の形式です。',
+    'nameは「- LVL」より前、levelは「LVL」の直後の数値、speciesはレベルの後にある最後の括弧内だけから読み取ってください。',
+    '例:「Rocky - LVL 135 (Rex)」ならnameは「Rocky」、levelは135、speciesは「REX」です。',
+    '名前から種類を推測したり、種類名を別名に翻訳したりしないでください。英字の種類名は大文字にし、判読できない場合はnullにしてください。',
+    '画像内で確認できる情報だけを読み取り、推測で補わず、次のJSONオブジェクトだけを返してください。',
+    'キー: species (恐竜の種類名), name (恐竜の名前), gender (メスならF、オスならM、不明ならnull),',
+    'level (レベル), hp, stamina, oxygen, food, weight, meleePct (近接攻撃力のパーセント数値),',
+    'mutMale (父の変異数), mutFemale (母の変異数), colors (カラーIDをn個並べた配列)。',
+    'カラー枠は画面に表示されているカラー枠の数字を左から順に読み取り、その恐竜の有効リージョン位置に配置してください。無効なリージョン（枠がない場所）は 0 を入れてください。',
+    '有効なリージョンが少ない場合、１枠の幅が広くなっていることがあります。',
+    '種名が有効リージョン定義にない場合は、R0からR5まですべて有効として扱ってください。',
+    `有効リージョン定義: ${regionsHint}`,
+    '読み取れない値はnullにし、数値に単位やカンマを含めないでください。',
+    '酸素量が画面でN/Aの場合はoxygenを0にしてください。',
+    'カラーIDが見えない場合はcolorsを[null,null,null,null,null,null]にしてください。'
+  ].join(' ');
+  const models = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash',
+    'gemini-flash-latest'
+  ];
+  const imagePart = await createGeminiImagePart(file);
+  let parsed;
+  let usedModel;
+  const errors = [];
+  for (let index = 0; index < models.length; index++) {
+    const model = models[index];
+    try {
+      parsed = await requestGeminiModel(model, apiKey, prompt, imagePart);
+      parsed = applyGeminiRegionMap(parsed);
+      usedModel = model;
+      break;
+    } catch (error) {
+      errors.push(`${model}: ${error.message}`);
+      if (index < models.length - 1) {
+        setOcrStatus(`${model}で解析できなかったため、${models[index + 1]}で再試行しています。`);
+      }
+    }
+  }
+  if (!usedModel) {
+    throw new Error(`Geminiの解析に失敗しました: ${errors.join('。')}`);
+  }
+  applyGeminiValues(parsed, models, usedModel);
+  try {
+    localStorage.setItem(GEMINI_API_KEY_STORAGE_KEY, apiKey);
+  } catch (error) {
+    setOcrStatus(
+      `${ocrStatus.textContent} APIキーをこのブラウザーに保存できませんでした: ${error.message}`,
+      true
+    );
+  }
 }
 
 function loadOcrLibrary() {
@@ -126,7 +398,7 @@ function openImageCropEditor() {
     if (cropperInstance || !imageCropEditor.open) return;
     cropperInstance = new window.Cropper(imageCropImage, {
       viewMode: 1,
-      autoCropArea: 1,
+      autoCropArea: 0.36,
       background: false,
       dragMode: 'crop',
       guides: true,
@@ -136,6 +408,14 @@ function openImageCropEditor() {
       wheelZoomRatio: 0.05,
       cropBoxResizable: true,
       ready: () => {
+        const canvasData = cropperInstance.getCanvasData();
+        const cropSize = Math.min(canvasData.width, canvasData.height) * 0.6;
+        cropperInstance.setCropBoxData({
+          left: canvasData.left + (canvasData.width - cropSize) / 2,
+          top: canvasData.top + (canvasData.height - cropSize) / 2,
+          width: cropSize,
+          height: cropSize
+        });
         setCropRotationButtonsEnabled(imageCropEditor, true);
         imageCropDialogStatus.textContent =
           'OCRに使う範囲を選択してください。スマートフォンはピンチ、PCはホイールで拡大できます。';
@@ -162,7 +442,7 @@ function openColorCropEditor() {
     if (cropperInstance || !colorCropEditor.open) return;
     cropperInstance = new window.Cropper(colorCropImage, {
       viewMode: 1,
-      autoCropArea: 0.85,
+      autoCropArea: 0.8,
       background: false,
       dragMode: 'crop',
       guides: true,
@@ -172,6 +452,15 @@ function openColorCropEditor() {
       wheelZoomRatio: 0.05,
       cropBoxResizable: true,
       ready: () => {
+        const canvasData = cropperInstance.getCanvasData();
+        const cropWidth = canvasData.width * 0.8;
+        const cropHeight = Math.min(20, canvasData.height);
+        cropperInstance.setCropBoxData({
+          left: canvasData.left + (canvasData.width - cropWidth) / 2,
+          top: canvasData.top + (canvasData.height - cropHeight) / 2,
+          width: cropWidth,
+          height: cropHeight
+        });
         setCropRotationButtonsEnabled(colorCropEditor, true);
         colorCropDialogStatus.textContent =
           'カラーIDの行全体を囲んでください。スマートフォンはピンチ、PCはホイールで拡大できます。';
@@ -1247,13 +1536,12 @@ function handleOcrImageFile(file) {
   ocrImageInput.value = '';
   ocrCameraInput.value = '';
   selectedOcrFile = file || null;
-  runOcrButton.disabled = !file;
   closeImageCropEditor();
   ocrImageCanvas = null;
   resetColorCrop();
   imageCropControls.hidden = !file;
   document.getElementById('image-crop-status').textContent = '';
-  colorCropControls.hidden = true;
+  updateOcrModeControls();
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = file ? URL.createObjectURL(file) : null;
   ocrPreview.hidden = !file;
@@ -1301,7 +1589,7 @@ document.getElementById('use-image-crop-btn').addEventListener('click', () => {
   }
   ocrImageCanvas = croppedCanvas;
   ocrPreview.src = croppedCanvas.toDataURL('image/png');
-  colorCropControls.hidden = false;
+  updateOcrModeControls();
   resetColorCrop('必要に応じてカラーIDの行を切り出してください。');
   document.getElementById('image-crop-status').textContent =
     'トリミングした画像を読み取りに使います。もう一度調整することもできます。';
@@ -1359,14 +1647,46 @@ clearColorCropButton.addEventListener('click', () => {
   resetColorCrop('カラー範囲をクリアしました。全体画像からカラーを自動検出します。');
 });
 
+ocrMethodSelect.addEventListener('change', updateOcrModeControls);
+geminiApiKeyInput.addEventListener('input', updateOcrModeControls);
+document.getElementById('ocr-method-help-btn').addEventListener('click', () => {
+  document.getElementById('ocr-method-help').showModal();
+});
+document.getElementById('close-ocr-method-help-btn').addEventListener('click', () => {
+  document.getElementById('ocr-method-help').close();
+});
+
+try {
+  geminiApiKeyInput.value = localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY) || '';
+} catch (error) {
+  setOcrStatus(`保存済みのGemini APIキーを読み込めませんでした: ${error.message}`, true);
+}
+updateOcrModeControls();
+
 runOcrButton.addEventListener('click', async () => {
   const file = selectedOcrFile;
   if (!file || !file.type.startsWith('image/')) {
     setOcrStatus('画像ファイルを選択してください。', true);
     return;
   }
+  const apiKey = geminiApiKeyInput.value.trim();
+  if (isGeminiMode() && !apiKey) {
+    setOcrStatus('Gemini APIキーを入力してください。', true);
+    return;
+  }
   ocrForm.reset();
   runOcrButton.disabled = true;
+  if (isGeminiMode()) {
+    setOcrStatus('Geminiで画像を解析しています。');
+    try {
+      await recognizeWithGemini(file, apiKey);
+    } catch (error) {
+      setOcrStatus(`Geminiの解析に失敗しました: ${error.message}`, true);
+    } finally {
+      updateOcrModeControls();
+    }
+    return;
+  }
   setOcrStatus('OCRエンジンを準備中です。初回はデータの取得に時間がかかります。');
   try {
     const worker = await getOcrWorker();
@@ -1395,20 +1715,9 @@ runOcrButton.addEventListener('click', async () => {
   } catch (error) {
     setOcrStatus(`OCRに失敗しました: ${error.message}`, true);
   } finally {
-    runOcrButton.disabled = false;
+    updateOcrModeControls();
   }
 });
-
-function colorRecordFromId(id) {
-  if (id === 0) return { id: 0, r: 0, g: 0, b: 0, rawR: 0, rawG: 0, rawB: 0, rawA: 1 };
-  const color = getAllArkColors().find(item => item.id === id);
-  if (!color) return null;
-  const [rawR, rawG, rawB] = color.lin;
-  return {
-    id, r: linearToSrgb255(rawR), g: linearToSrgb255(rawG), b: linearToSrgb255(rawB),
-    rawR, rawG, rawB, rawA: id >= 128 ? 1 : 0
-  };
-}
 
 ocrForm.addEventListener('submit', event => {
   event.preventDefault();
@@ -1416,7 +1725,7 @@ ocrForm.addEventListener('submit', event => {
 
   const values = Object.fromEntries(new FormData(ocrForm).entries());
   const colorIds = Array.from({ length: 6 }, (_, index) => Number(values[`color${index}`]));
-  const colors = colorIds.map(colorRecordFromId);
+  const colors = colorIds.map(arkColorRecordFromId);
   if (colors.some(color => color === null)) {
     setOcrStatus('カラーIDに登録されていない値があります。0〜100または128〜254から選んでください。', true);
     return;
