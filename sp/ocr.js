@@ -1192,25 +1192,56 @@ async function openCameraDialog() {
 }
 
 async function captureCameraImage() {
-  if (!cameraPreview.videoWidth || !cameraPreview.videoHeight) {
+  if (!cameraStream) {
     cameraStatus.textContent = 'カメラ映像を準備できません。少し待ってからお試しください。';
     return;
   }
   const requestId = cameraRequestId;
   captureCameraButton.disabled = true;
+  cameraStatus.textContent = '高画質で撮影しています...';
+
   try {
-    const canvas = document.createElement('canvas');
-    canvas.width = cameraPreview.videoWidth;
-    canvas.height = cameraPreview.videoHeight;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('撮影画像を作成できませんでした。');
-    context.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise((resolve, reject) => {
-      canvas.toBlob(imageBlob => {
-        if (imageBlob) resolve(imageBlob);
-        else reject(new Error('撮影画像を保存できませんでした。'));
-      }, 'image/jpeg', 0.92);
-    });
+    let blob = null;
+    const track = cameraStream.getVideoTracks()[0];
+
+    // 1. Android Chrome等で使える静止画直接撮影（超高画質）を試す
+    if (track && 'ImageCapture' in window) {
+      try {
+        const imageCapture = new window.ImageCapture(track);
+        // 最大解像度を取得して撮影
+        const capabilities = await imageCapture.getPhotoCapabilities().catch(() => ({}));
+        const photoSettings = {};
+        if (capabilities.imageWidth && capabilities.imageWidth.max) {
+          photoSettings.imageWidth = capabilities.imageWidth.max;
+        }
+        if (capabilities.imageHeight && capabilities.imageHeight.max) {
+          photoSettings.imageHeight = capabilities.imageHeight.max;
+        }
+        blob = await imageCapture.takePhoto(photoSettings);
+      } catch (e) {
+        console.warn('ImageCaptureでの撮影に失敗したためvideoから切り出します:', e);
+      }
+    }
+
+    // 2. 非対応端末・失敗時のみ従来のvideoキャプチャを使う（フォールバック）
+    if (!blob) {
+      if (!cameraPreview.videoWidth || !cameraPreview.videoHeight) {
+        throw new Error('カメラ映像が取得できませんでした。');
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = cameraPreview.videoWidth;
+      canvas.height = cameraPreview.videoHeight;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('撮影画像を作成できませんでした。');
+      context.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
+      blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(imageBlob => {
+          if (imageBlob) resolve(imageBlob);
+          else reject(new Error('撮影画像を保存できませんでした。'));
+        }, 'image/jpeg', 0.95);
+      });
+    }
+
     if (!cameraDialog.open || requestId !== cameraRequestId) return;
     const file = new File([blob], `camera-${Date.now()}.jpg`, {
       type: blob.type || 'image/jpeg'
@@ -1223,6 +1254,7 @@ async function captureCameraImage() {
     captureCameraButton.disabled = !cameraStream;
   }
 }
+
 
 ocrImageInput.addEventListener('change', () => {
   handleOcrImageFile(ocrImageInput.files[0] || null);
