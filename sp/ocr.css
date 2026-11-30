@@ -75,14 +75,55 @@
   margin-top: 12px;
 }
 
-#image-crop-editor {
-  margin-top: 10px;
-  min-height: 60vh;
+.crop-editor-modal {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 900px;
+  height: calc(100vh - 24px);
+  height: calc(100dvh - 24px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #1c1f20;
+  color: #eee;
 }
 
-#image-crop-editor .cropper-container,
-#color-crop-editor .cropper-container {
-  touch-action: pan-y;
+.crop-editor-modal[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.crop-editor-modal::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.crop-editor-modal h3 {
+  margin: 0;
+  flex: none;
+}
+
+.crop-editor-modal .color-crop-actions {
+  margin-top: 0;
+  flex: none;
+}
+
+.crop-editor-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.crop-editor-status {
+  margin: 0;
+  color: #bbb;
+  font-size: 13px;
 }
 
 #image-crop-image {
@@ -90,7 +131,6 @@
   width: 100%;
   height: auto;
   max-width: none;
-  max-height: 80vh;
   image-rendering: auto;
 }
 
@@ -108,17 +148,11 @@
   margin: 8px 0;
 }
 
-#color-crop-editor {
-  margin-top: 10px;
-  min-height: 50vh;
-}
-
 #color-crop-image {
   display: block;
   width: 100%;
   height: auto;
   max-width: none;
-  max-height: 80vh;
   image-rendering: auto;
 }
 

@@ -35,13 +35,17 @@
       <div id="image-crop-controls" hidden>
         <button id="open-image-crop-btn" type="button">画像全体をトリミング</button>
         <p id="image-crop-status" role="status" aria-live="polite"></p>
-        <div id="image-crop-editor" hidden>
-          <img id="image-crop-image" alt="読み取りに使う範囲を選択">
+        <dialog id="image-crop-editor" class="crop-editor-modal" aria-labelledby="image-crop-title">
+          <h3 id="image-crop-title">画像全体をトリミング</h3>
+          <p id="image-crop-dialog-status" class="crop-editor-status" role="status" aria-live="polite"></p>
           <div class="color-crop-actions">
             <button id="use-image-crop-btn" type="button">この範囲を読み取りに使う</button>
             <button id="cancel-image-crop-btn" type="button">キャンセル</button>
           </div>
-        </div>
+          <div class="crop-editor-stage">
+            <img id="image-crop-image" alt="読み取りに使う範囲を選択">
+          </div>
+        </dialog>
       </div>
       <div id="color-crop-controls" hidden>
         <p>カラーIDは自動検出します。読み取りが難しい場合は、ステータス全体をトリミングした後でカラーIDの行を切り出してください。</p>
@@ -51,13 +55,17 @@
         </div>
         <p id="color-crop-status" role="status" aria-live="polite"></p>
         <img id="color-crop-preview" alt="切り出したカラー欄" hidden>
-        <div id="color-crop-editor" hidden>
-          <img id="color-crop-image" alt="カラーID欄の切り出し範囲を選択">
+        <dialog id="color-crop-editor" class="crop-editor-modal" aria-labelledby="color-crop-title">
+          <h3 id="color-crop-title">カラーID欄を切り出す</h3>
+          <p id="color-crop-dialog-status" class="crop-editor-status" role="status" aria-live="polite"></p>
           <div class="color-crop-actions">
             <button id="use-color-crop-btn" type="button">この範囲をカラー読み取りに使う</button>
             <button id="cancel-color-crop-btn" type="button">キャンセル</button>
           </div>
-        </div>
+          <div class="crop-editor-stage">
+            <img id="color-crop-image" alt="カラーID欄の切り出し範囲を選択">
+          </div>
+        </dialog>
       </div>
       <button id="run-ocr-btn" class="btn-ai" type="button" disabled>読み取り実行</button>
       <p id="ocr-status" role="status" aria-live="polite"></p>
@@ -71,10 +79,10 @@
           <label>レベル<input name="level" type="number" min="1" step="1" required></label>
           <label>体力<input name="hp" type="number" min="0" step="any" required></label>
           <label>スタミナ<input name="stamina" type="number" min="0" step="any" required></label>
-          <label>酸素量<input name="oxygen" type="number" min="0" step="any" required></label>
-          <label>食料<input name="food" type="number" min="0" step="any" required></label>
           <label>重量<input name="weight" type="number" min="0" step="any" required></label>
           <label>近接攻撃力 (%)<input name="meleePct" type="number" min="0" step="any" required></label>
+          <label>酸素量<input name="oxygen" type="number" min="0" step="any" required></label>
+          <label>食料<input name="food" type="number" min="0" step="any" required></label>
           <label>変異（父）<input name="mutMale" type="number" min="0" step="1" required></label>
           <label>変異（母）<input name="mutFemale" type="number" min="0" step="1" required></label>
           <label>カラー R0<input name="color0" type="number" min="0" max="254" step="1" required></label>
