@@ -31,7 +31,7 @@ function renderTable() {
     if (!inRange(d.meleePct, 'f-ml-min', 'f-ml-max')) return false;
     if (!isNaN(minTime) && (!d.importedAt || d.importedAt < minTime)) return false;
     if (!isNaN(maxTime) && (!d.importedAt || d.importedAt > maxTime)) return false;
-    const dinoIds = d.colors.map(c => findClosestArkColor(c.r, c.g, c.b, c.rawR, c.rawG, c.rawB, c.rawA || 0).id).filter(id => id > 0);
+    const dinoIds = d.colors.map(c => getArkColorInfo(c).id).filter(id => id > 0);
     if (targetIds.length > 0 && !targetIds.some(tid => dinoIds.includes(tid))) return false;
     if ((!isNaN(cidMin) || !isNaN(cidMax)) && !dinoIds.some(id => (isNaN(cidMin) || id >= cidMin) && (isNaN(cidMax) || id <= cidMax))) return false;
     return true;
@@ -46,13 +46,16 @@ function renderTable() {
 
   filtered.forEach(d => {
     const colorHtml = d.colors.map((c, idx) => {
-      const arkCol = findClosestArkColor(c.r, c.g, c.b, c.rawR, c.rawG, c.rawB, c.rawA || 0);
+      const arkCol = getArkColorInfo(c);
       if (arkCol.none) return `<span class="color-box color-none" title="部位${idx}: カラー無し (未使用領域)">-</span>`;
       return `<span class="color-box" style="background:${arkCol.hex}" title="部位${idx}: ID ${arkCol.id} (${arkCol.name})" onclick="pickColorId(${arkCol.id})">${arkCol.id}</span>`;
     }).join('');
     const tr = document.createElement('tr');
+    const copyNameButton = d.source === 'ocr' && document.getElementById('ocr-entry-form')
+      ? ''
+      : `<button onclick="copyIniName('${d.id}')" style="padding:3px 6px; margin-right:4px;" title="${d.fileName || '未記録'}">${d.source === 'ocr' ? '📷 OCR' : '📋 ini名'}</button>`;
     tr.innerHTML = `
-      <td class="text-left">${d.name}</td><td class="text-center">${d.gender}</td><td>${d.level}</td>
+      <td class="text-left">${escapeHtml(d.name)}</td><td class="text-center">${d.gender}</td><td>${d.level}</td>
       <td class="${d.hp === maxStats.hp && d.hp > 0 ? 'best-stat' : ''}">${d.hp.toFixed(1)}</td>
       <td class="${d.stamina === maxStats.stamina && d.stamina > 0 ? 'best-stat' : ''}">${d.stamina.toFixed(1)}</td>
       <td class="${d.oxygen === maxStats.oxygen && d.oxygen > 0 ? 'best-stat' : ''}">${d.oxygen.toFixed(1)}</td>
@@ -61,7 +64,7 @@ function renderTable() {
       <td class="${d.meleePct === maxStats.meleePct && d.meleePct > 0 ? 'best-stat' : ''}">${d.meleePct.toFixed(1)}%</td>
       <td class="text-center">${d.mutMale} / ${d.mutFemale}</td><td class="text-center" style="white-space:nowrap;">${colorHtml}</td>
       <td class="text-center" style="font-size:12px; color:#bbb; white-space:nowrap;">${formatImportDate(d.importedAt)}</td>
-      <td class="text-center" style="white-space:nowrap;"><button onclick="copyIniName('${d.id}')" style="padding:3px 6px; margin-right:4px;" title="${d.fileName || '未記録'}">📋 ini名</button><button class="btn-del-row" onclick="deleteDino('${d.id}')">削除</button></td>`;
+      <td class="text-center" style="white-space:nowrap;">${copyNameButton}<button class="btn-del-row" onclick="deleteDino('${d.id}')">削除</button></td>`;
     tbody.appendChild(tr);
   });
 }

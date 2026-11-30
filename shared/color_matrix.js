@@ -19,7 +19,7 @@ function renderColorMatrix() {
 
   speciesDinos.forEach(d => {
     d.colors.forEach((c, idx) => {
-      const arkCol = findClosestArkColor(c.r, c.g, c.b, c.rawR, c.rawG, c.rawB, c.rawA || 0);
+      const arkCol = getArkColorInfo(c);
       if (arkCol.id > 0) {
         activeRegions[idx] = true;
         if (!ownedMap[arkCol.id]) ownedMap[arkCol.id] = new Set();

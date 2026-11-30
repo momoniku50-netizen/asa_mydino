@@ -3,22 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <title>ASA 恐竜ブリーディング・ステータス管理ツール</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shared/style.css">
 </head>
 <body>
 
 <div class="header-row">
   <h2>ASA 恐竜ブリーディング・ステータス管理ツール</h2>
   <div style="display:flex; gap:8px;">
-    <button id="calc-pair-btn" class="btn-ai">🧬 最適ペア自動計算</button>
-    <button id="copy-ai-btn" class="btn-ai">📋 AI相談用コピー</button>
     <button id="open-traits-btn" class="btn-green">🧬 遺伝子特質一覧</button>
     <button id="open-colors-btn" class="btn-orange">🎨 カラーコード一覧</button>
     <button id="toggle-help-btn">📂 .ini保存場所</button>
   </div>
 </div>
-
-<div id="pair-result-box" class="help-box" style="display:none; border-color:#2196f3;"></div>
 
 <div id="help-box" class="help-box" style="display:none;">
   <p><strong>【PC / Steam版】エクスポートした .ini ファイルの保存先フォルダ：</strong></p>
@@ -95,16 +91,15 @@
 
 <div id="color-matrix-wrap" style="display:none;"></div>
 
-<script src="colors.js"></script>
-<script src="colors_ext1.js"></script>
-<script src="colors_ext2.js"></script>
-<script src="colors_ui.js"></script>
-<script src="color_matrix.js"></script>
-<script src="traits.js"></script>
-<script src="traits_ui.js"></script>
-<script src="parser.js"></script>
-<script src="breeder.js"></script>
-<script src="table.js"></script>
-<script src="app.js"></script>
+<script src="shared/colors.js"></script>
+<script src="shared/colors_ext1.js"></script>
+<script src="shared/colors_ext2.js"></script>
+<script src="shared/colors_ui.js"></script>
+<script src="shared/color_matrix.js"></script>
+<script src="shared/traits.js"></script>
+<script src="shared/traits_ui.js"></script>
+<script src="shared/parser.js"></script>
+<script src="shared/table.js"></script>
+<script src="shared/app.js"></script>
 </body>
 </html>

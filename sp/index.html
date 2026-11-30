@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASA 恐竜ブリーディング・ステータス管理ツール</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="ocr.css">
+</head>
+<body>
+
+<div class="header-row">
+  <h2>ASA 恐竜ブリーディング・ステータス管理ツール</h2>
+  <div style="display:flex; gap:8px;">
+    <button id="open-traits-btn" class="btn-green">🧬 遺伝子特質一覧</button>
+    <button id="open-colors-btn" class="btn-orange">🎨 カラーコード一覧</button>
+  </div>
+</div>
+
+<section class="ocr-panel">
+  <details id="ocr-registration" class="ocr-registration">
+    <summary><h3>📷 恐竜データを登録</h3></summary>
+    <div class="ocr-registration-content">
+      <p>クライオポッドに収納した恐竜の情報画像を選択または撮影して「読み取り実行」をしてください。読み取り結果に誤りがある場合は修正して登録してください。</p>
+      <label class="ocr-file-label" for="ocr-image-input">ゲーム画面の写真を選択 / カメラで撮影</label>
+      <input id="ocr-image-input" type="file" accept="image/*" capture="environment">
+      <img id="ocr-image-preview" alt="選択したゲーム画面のプレビュー" hidden>
+      <div id="image-crop-controls" hidden>
+        <button id="open-image-crop-btn" type="button">画像全体をトリミング</button>
+        <p id="image-crop-status" role="status" aria-live="polite"></p>
+        <div id="image-crop-editor" hidden>
+          <img id="image-crop-image" alt="読み取りに使う範囲を選択">
+          <div class="color-crop-actions">
+            <button id="use-image-crop-btn" type="button">この範囲を読み取りに使う</button>
+            <button id="cancel-image-crop-btn" type="button">キャンセル</button>
+          </div>
+        </div>
+      </div>
+      <div id="color-crop-controls" hidden>
+        <p>カラーIDは自動検出します。読み取りが難しい場合は、ステータス全体をトリミングした後でカラーIDの行を切り出してください。</p>
+        <div class="color-crop-actions">
+          <button id="open-color-crop-btn" type="button">カラーID欄を切り出す</button>
+          <button id="clear-color-crop-btn" type="button" disabled>カラー範囲をクリア</button>
+        </div>
+        <p id="color-crop-status" role="status" aria-live="polite"></p>
+        <img id="color-crop-preview" alt="切り出したカラー欄" hidden>
+        <div id="color-crop-editor" hidden>
+          <img id="color-crop-image" alt="カラーID欄の切り出し範囲を選択">
+          <div class="color-crop-actions">
+            <button id="use-color-crop-btn" type="button">この範囲をカラー読み取りに使う</button>
+            <button id="cancel-color-crop-btn" type="button">キャンセル</button>
+          </div>
+        </div>
+      </div>
+      <button id="run-ocr-btn" class="btn-ai" type="button" disabled>読み取り実行</button>
+      <p id="ocr-status" role="status" aria-live="polite"></p>
+
+      <form id="ocr-entry-form">
+        <h4>登録内容（読み取り間違いを修正できます）</h4>
+        <div class="ocr-fields">
+          <label>恐竜の種類<input name="species" required autocomplete="off"></label>
+          <label>名前<input name="name" required autocomplete="off"></label>
+          <label>性別<select name="gender" required><option value="">選択してください</option><option value="F">メス ♀</option><option value="M">オス ♂</option></select></label>
+          <label>レベル<input name="level" type="number" min="1" step="1" required></label>
+          <label>体力<input name="hp" type="number" min="0" step="any" required></label>
+          <label>スタミナ<input name="stamina" type="number" min="0" step="any" required></label>
+          <label>酸素量<input name="oxygen" type="number" min="0" step="any" required></label>
+          <label>食料<input name="food" type="number" min="0" step="any" required></label>
+          <label>重量<input name="weight" type="number" min="0" step="any" required></label>
+          <label>近接攻撃力 (%)<input name="meleePct" type="number" min="0" step="any" required></label>
+          <label>変異（父）<input name="mutMale" type="number" min="0" step="1" required></label>
+          <label>変異（母）<input name="mutFemale" type="number" min="0" step="1" required></label>
+          <label>カラー R0<input name="color0" type="number" min="0" max="254" step="1" required></label>
+          <label>カラー R1<input name="color1" type="number" min="0" max="254" step="1" required></label>
+          <label>カラー R2<input name="color2" type="number" min="0" max="254" step="1" required></label>
+          <label>カラー R3<input name="color3" type="number" min="0" max="254" step="1" required></label>
+          <label>カラー R4<input name="color4" type="number" min="0" max="254" step="1" required></label>
+          <label>カラー R5<input name="color5" type="number" min="0" max="254" step="1" required></label>
+        </div>
+        <button class="btn-green ocr-submit" type="submit">確認した内容を恐竜一覧に登録</button>
+      </form>
+    </div>
+  </details>
+</section>
+
+<div class="species-section">
+  <span class="species-label">▼ 恐竜の種類を選択（前提表示）</span>
+  <div class="species-row">
+    <div class="species-tabs" id="species-tabs"></div>
+    <div style="display:flex; gap:8px; margin-left:auto;">
+      <button id="delete-species-btn" class="btn-danger">この種類の恐竜をすべて削除</button>
+      <button id="delete-all-btn" class="btn-danger">全データを完全削除</button>
+    </div>
+  </div>
+</div>
+
+<div class="filter-panel">
+  <div class="filter-title" style="margin-bottom:0;">
+    <span id="toggle-filter-btn" style="cursor:pointer; user-select:none;">▶ 🔍 詳細絞り込み</span>
+    <button id="reset-filters-btn">条件をリセット</button>
+  </div>
+  <div class="filter-grid" id="filter-body" style="margin-top:10px; display:none;">
+    <div class="filter-group"><label>性別:</label><select id="f-gender"><option value="ALL">すべて</option><option value="M">オス ♂</option><option value="F">メス ♀</option></select></div>
+    <div class="filter-group"><label>Lv:</label><input type="number" id="f-lv-min" placeholder="最小"> ～ <input type="number" id="f-lv-max" placeholder="最大"></div>
+    <div class="filter-group"><label>体力:</label><input type="number" id="f-hp-min" placeholder="最小"> ～ <input type="number" id="f-hp-max" placeholder="最大"></div>
+    <div class="filter-group"><label>スタミナ:</label><input type="number" id="f-st-min" placeholder="最小"> ～ <input type="number" id="f-st-max" placeholder="最大"></div>
+    <div class="filter-group"><label>酸素量:</label><input type="number" id="f-ox-min" placeholder="最小"> ～ <input type="number" id="f-ox-max" placeholder="最大"></div>
+    <div class="filter-group"><label>食料:</label><input type="number" id="f-fd-min" placeholder="最小"> ～ <input type="number" id="f-fd-max" placeholder="最大"></div>
+    <div class="filter-group"><label>重量:</label><input type="number" id="f-wt-min" placeholder="最小"> ～ <input type="number" id="f-wt-max" placeholder="最大"></div>
+    <div class="filter-group"><label>近接(%):</label><input type="number" id="f-ml-min" placeholder="最小"> ～ <input type="number" id="f-ml-max" placeholder="最大"></div>
+    <div class="filter-group">
+      <label>カラーID:</label>
+      <input type="text" id="f-color-id" placeholder="例: 19,186" style="width:105px; padding:4px; background:#141617; color:#fff; border:1px solid #444; border-radius:4px;">
+    </div>
+    <div class="filter-group">
+      <label>カラーID範囲:</label>
+      <input type="number" id="f-cid-min" placeholder="最小"> ～ <input type="number" id="f-cid-max" placeholder="最大">
+    </div>
+    <div class="filter-group">
+      <label>取込日時:</label>
+      <input type="datetime-local" id="f-date-min"> ～ <input type="datetime-local" id="f-date-max">
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div id="count-display">表示中: 0 体</div>
+  <div style="display:flex; gap:6px;">
+    <button id="btn-mode-table" class="mode-btn active" onclick="toggleViewMode('TABLE')">📋 ステータス一覧</button>
+    <button id="btn-mode-matrix" class="mode-btn" onclick="toggleViewMode('MATRIX')">🎨 部位別カラー表</button>
+  </div>
+</div>
+
+<div class="table-scroll">
+<table id="dino-table">
+  <thead>
+    <tr>
+      <th data-key="name">名前</th><th data-key="gender">性別</th><th data-key="level">Lv</th>
+      <th data-key="hp">体力</th><th data-key="stamina">スタミナ</th><th data-key="oxygen">酸素量</th>
+      <th data-key="food">食料</th><th data-key="weight">重量</th><th data-key="meleePct">近接攻撃力</th>
+      <th data-key="mutTotal">変異 (父/母)</th><th>カラーID (クリックでID検索)</th>
+      <th data-key="importedAt">取込日時</th><th>操作</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div id="color-matrix-wrap" style="display:none;"></div>
+</div>
+
+<script src="../shared/colors.js"></script>
+<script src="../shared/colors_ext1.js"></script>
+<script src="../shared/colors_ext2.js"></script>
+<script src="../shared/colors_ui.js"></script>
+<script src="../shared/color_matrix.js"></script>
+<script src="../shared/traits.js"></script>
+<script src="../shared/traits_ui.js"></script>
+<script src="../shared/parser.js"></script>
+<script src="../shared/regions-master.js"></script>
+<script src="../shared/table.js"></script>
+<script src="../shared/app.js"></script>
+<script src="ocr.js"></script>
+</body>
+</html>

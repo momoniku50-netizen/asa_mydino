@@ -72,3 +72,12 @@ function findClosestArkColor(r, g, b, rawR = 0, rawG = 0, rawB = 0, rawA = 0) {
   }
   return closest;
 }
+
+function getArkColorInfo(color) {
+  if (Number.isInteger(color.id)) {
+    if (color.id === 0) return { id: 0, name: "カラー無し", hex: "transparent", none: true };
+    const colorById = getAllArkColors().find(c => c.id === color.id);
+    if (colorById) return colorById;
+  }
+  return findClosestArkColor(color.r, color.g, color.b, color.rawR, color.rawG, color.rawB, color.rawA || 0);
+}
