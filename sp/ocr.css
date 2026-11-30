@@ -80,6 +80,11 @@
   min-height: 60vh;
 }
 
+#image-crop-editor .cropper-container,
+#color-crop-editor .cropper-container {
+  touch-action: pan-y;
+}
+
 #image-crop-image {
   display: block;
   width: 100%;
