@@ -23,7 +23,7 @@ function loadFromStorage() {
   try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) dinoList = JSON.parse(saved); } catch (e) {}
   ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView();
 }
-function saveToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(dinoList)); }
+function saveToStorage(records = dinoList) { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
 
 function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
@@ -243,6 +243,134 @@ function renderSpeciesTabs() {
 window.pickColorId = id => { document.getElementById('f-color-id').value = id; document.getElementById('f-cid-min').value = ''; document.getElementById('f-cid-max').value = ''; filterBody.style.display = 'flex'; toggleFilterBtn.textContent = '▼ 🔍 詳細絞り込み（クリックで開閉）'; renderTable(); };
 window.copyIniName = id => { const d = dinoList.find(x => x.id === id); if (d && d.fileName) { navigator.clipboard.writeText(d.fileName); alert('コピーしました:\n' + d.fileName); } else alert('再読み込みするとファイル名が記録されます'); };
 window.deleteDino = id => { dinoList = dinoList.filter(d => d.id !== id); saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView(); };
+
+let dinoEditDialog;
+let dinoEditForm;
+let dinoEditError;
+let editingDinoId;
+
+function createDinoEditDialog() {
+  if (dinoEditDialog) return;
+  dinoEditDialog = document.createElement('dialog');
+  dinoEditDialog.id = 'dino-edit-dialog';
+  dinoEditDialog.className = 'dino-edit-dialog';
+  dinoEditDialog.setAttribute('aria-labelledby', 'dino-edit-title');
+  dinoEditDialog.innerHTML = `
+    <form class="dino-edit-form">
+      <h3 id="dino-edit-title">登録内容を編集</h3>
+      <div class="dino-edit-fields">
+        <label>恐竜の種類<input name="species" required autocomplete="off"></label>
+        <label>名前<input name="name" required autocomplete="off"></label>
+        <label>性別<select name="gender" required><option value="">選択してください</option><option value="F">メス ♀</option><option value="M">オス ♂</option></select></label>
+        <label>レベル<input name="level" type="number" min="1" step="1" required></label>
+        <label>体力<input name="hp" type="number" min="0" step="any" required></label>
+        <label>スタミナ<input name="stamina" type="number" min="0" step="any" required></label>
+        <label>酸素量<input name="oxygen" type="number" min="0" step="any" required></label>
+        <label>食料<input name="food" type="number" min="0" step="any" required></label>
+        <label>重量<input name="weight" type="number" min="0" step="any" required></label>
+        <label>近接攻撃力 (%)<input name="meleePct" type="number" min="0" step="any" required></label>
+        <label>変異（父）<input name="mutMale" type="number" min="0" step="1" required></label>
+        <label>変異（母）<input name="mutFemale" type="number" min="0" step="1" required></label>
+        ${Array.from({ length: 6 }, (_, index) =>
+    `<label>カラー R${index}<input name="color${index}" type="number" min="0" max="254" step="1" required></label>`
+  ).join('')}
+      </div>
+      <p class="dino-edit-error" role="status" aria-live="polite"></p>
+      <div class="dino-edit-actions">
+        <button class="btn-green" type="submit">保存</button>
+        <button type="button" data-edit-cancel>キャンセル</button>
+      </div>
+    </form>`;
+  document.body.appendChild(dinoEditDialog);
+  dinoEditForm = dinoEditDialog.querySelector('form');
+  dinoEditError = dinoEditDialog.querySelector('.dino-edit-error');
+  dinoEditForm.addEventListener('submit', saveEditedDino);
+  dinoEditDialog.querySelector('[data-edit-cancel]').addEventListener('click', () => {
+    dinoEditDialog.close();
+  });
+}
+
+function saveEditedDino(event) {
+  event.preventDefault();
+  if (!dinoEditForm.reportValidity()) return;
+  const current = dinoList.find(dino => dino.id === editingDinoId);
+  if (!current) {
+    dinoEditError.textContent = '編集対象の恐竜データが見つかりません。';
+    return;
+  }
+  const values = Object.fromEntries(new FormData(dinoEditForm).entries());
+  const name = values.name.trim();
+  const species = values.species.trim();
+  if (!name || !species) {
+    dinoEditError.textContent = '恐竜の種類と名前を入力してください。';
+    return;
+  }
+  const colorIds = Array.from({ length: 6 }, (_, index) => Number(values[`color${index}`]));
+  const colors = colorIds.map(arkColorRecordFromId);
+  if (colors.some(color => color === null)) {
+    dinoEditError.textContent = 'カラーIDに登録されていない値があります。0〜100または128〜254から選んでください。';
+    return;
+  }
+
+  const maleMutations = Number(values.mutMale);
+  const femaleMutations = Number(values.mutFemale);
+  const updated = {
+    ...current,
+    name,
+    species,
+    genderCode: values.gender,
+    gender: values.gender === 'F' ? 'メス ♀' : 'オス ♂',
+    level: Number(values.level),
+    hp: Number(values.hp),
+    stamina: Number(values.stamina),
+    oxygen: Number(values.oxygen),
+    food: Number(values.food),
+    weight: Number(values.weight),
+    meleePct: Number(values.meleePct),
+    mutMale: maleMutations,
+    mutFemale: femaleMutations,
+    mutTotal: maleMutations + femaleMutations,
+    colors
+  };
+  const updatedList = dinoList.map(dino => dino.id === editingDinoId ? updated : dino);
+  try {
+    saveToStorage(updatedList);
+  } catch (error) {
+    dinoEditError.textContent = `データを保存できませんでした: ${error.message}`;
+    return;
+  }
+  dinoList = updatedList;
+  if (selectedSpecies === current.species) selectedSpecies = updated.species;
+  ensureSelectedSpecies();
+  renderSpeciesTabs();
+  refreshCurrentView();
+  dinoEditDialog.close();
+}
+
+window.editDino = id => {
+  const dino = dinoList.find(item => item.id === id);
+  if (!dino) {
+    alert('編集対象の恐竜データが見つかりません。');
+    return;
+  }
+  createDinoEditDialog();
+  editingDinoId = dino.id;
+  dinoEditForm.reset();
+  dinoEditError.textContent = '';
+  for (const key of [
+    'species', 'name', 'level', 'hp', 'stamina', 'oxygen', 'food', 'weight',
+    'meleePct', 'mutMale', 'mutFemale'
+  ]) {
+    dinoEditForm.elements.namedItem(key).value = dino[key] ?? '';
+  }
+  dinoEditForm.elements.namedItem('gender').value = dino.genderCode;
+  for (let index = 0; index < 6; index++) {
+    const color = dino.colors[index];
+    dinoEditForm.elements.namedItem(`color${index}`).value =
+      color ? getArkColorInfo(color).id : '';
+  }
+  dinoEditDialog.showModal();
+};
 
 document.getElementById('delete-species-btn').addEventListener('click', () => {
   if (selectedSpecies && confirm(`「${selectedSpecies}」のデータをすべて削除しますか？`)) { dinoList = dinoList.filter(d => d.species !== selectedSpecies); saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView(); }

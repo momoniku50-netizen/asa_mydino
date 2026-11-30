@@ -11,6 +11,17 @@ function linearToSrgb255(val) {
   return Math.round(srgb * 255);
 }
 
+function arkColorRecordFromId(id) {
+  if (id === 0) return { id: 0, r: 0, g: 0, b: 0, rawR: 0, rawG: 0, rawB: 0, rawA: 1 };
+  const color = getAllArkColors().find(item => item.id === id);
+  if (!color) return null;
+  const [rawR, rawG, rawB] = color.lin;
+  return {
+    id, r: linearToSrgb255(rawR), g: linearToSrgb255(rawG), b: linearToSrgb255(rawB),
+    rawR, rawG, rawB, rawA: id >= 128 ? 1 : 0
+  };
+}
+
 function parseIni(text, fileName = '') {
   const data = {};
   let section = '';

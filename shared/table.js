@@ -64,12 +64,13 @@ function renderTable() {
       <td class="${d.meleePct === maxStats.meleePct && d.meleePct > 0 ? 'best-stat' : ''}">${d.meleePct.toFixed(1)}%</td>
       <td class="text-center">${d.mutMale} / ${d.mutFemale}</td><td class="text-center" style="white-space:nowrap;">${colorHtml}</td>
       <td class="text-center" style="font-size:12px; color:#bbb; white-space:nowrap;">${formatImportDate(d.importedAt)}</td>
-      <td class="text-center" style="white-space:nowrap;">${copyNameButton}<button class="btn-del-row">削除</button></td>`;
+      <td class="text-center" style="white-space:nowrap;">${copyNameButton}<button class="btn-edit-row">編集</button><button class="btn-del-row">削除</button></td>`;
     const copyButton = tr.querySelector('.btn-copy-ini');
     if (copyButton) {
       copyButton.title = d.fileName || '未記録';
       copyButton.addEventListener('click', () => copyIniName(d.id));
     }
+    tr.querySelector('.btn-edit-row').addEventListener('click', () => editDino(d.id));
     tr.querySelector('.btn-del-row').addEventListener('click', () => deleteDino(d.id));
     tr.querySelectorAll('[data-color-id]').forEach(colorBox => {
       colorBox.addEventListener('click', () => pickColorId(Number(colorBox.dataset.colorId)));

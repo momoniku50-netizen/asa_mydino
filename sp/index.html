@@ -24,6 +24,25 @@
   <details id="ocr-registration" class="ocr-registration">
     <summary><h3>📷 恐竜データを登録</h3></summary>
     <div class="ocr-registration-content">
+      <div class="ocr-method-selection">
+        <label for="ocr-method">解析方法</label>
+        <select id="ocr-method">
+          <option value="legacy">上限なし旧式解析ツール</option>
+          <option value="gemini">上限ありGemini</option>
+        </select>
+        <button id="ocr-method-help-btn" class="ocr-help-button" type="button" aria-label="解析方法の説明">?</button>
+      </div>
+      <dialog id="ocr-method-help" class="ocr-help-dialog" aria-labelledby="ocr-method-help-title">
+        <h3 id="ocr-method-help-title">解析方法について</h3>
+        <p><strong>上限なし旧式解析ツール</strong>は、Google AI Studioへの登録やAPIキーが不要で、回数制限なく使えます。ただし、写真の傾きや画質によって読み取り精度が低くなることがあります。</p>
+        <p><strong>上限ありGemini</strong>は、Google AI Studioでの登録とAPIキーが必要です。利用回数や無料枠には上限がありますが、画像の内容を理解して読み取るため、旧式解析ツールより高い精度が期待できます。どちらの方法でも、結果は登録前に確認してください。</p>
+        <button id="close-ocr-method-help-btn" type="button">閉じる</button>
+      </dialog>
+      <div id="gemini-api-key-field" hidden>
+        <label for="gemini-api-key">Gemini APIキー</label>
+        <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false">
+        <p class="ocr-api-key-notice">Geminiの解析に成功すると、APIキーを暗号化せずこのブラウザーのLocalStorageに保存し、次回このページを開いたときに復元します。共有端末ではご注意ください。キーはブラウザーからGoogleへ直接送信されます。Google Cloud ConsoleでAPIキーの利用制限を設定することをおすすめします。</p>
+      </div>
       <p>クライオポッドに収納した恐竜の情報画像を選択または撮影して「読み取り実行」をしてください。読み取り結果に誤りがある場合は修正して登録してください。</p>
       <div class="ocr-file-actions">
         <label class="ocr-file-label" for="ocr-image-input">写真を選択</label>
