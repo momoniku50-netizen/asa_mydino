@@ -1160,7 +1160,12 @@ async function openCameraDialog() {
       throw new Error('ページ内カメラを利用できません。HTTPS接続をご確認ください。');
     }
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' } },
+  video: {
+    facingMode: 'environment', // 背面カメラ
+    width: { ideal: 3840 },    // 4K相当をリクエスト（端末の最大解像度が選ばれる）
+    height: { ideal: 2160 },
+    focusMode: 'continuous'    // オートフォーカスを継続させる
+  },
       audio: false
     });
     if (!cameraDialog.open || requestId !== cameraRequestId) {
