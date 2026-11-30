@@ -39,6 +39,17 @@
   text-align: center;
 }
 
+.ocr-file-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ocr-file-actions .ocr-file-label {
+  margin-top: 0;
+}
+
 .ocr-file-label {
   box-sizing: border-box;
   border: 1px solid #4caf50;
@@ -47,7 +58,8 @@
   cursor: pointer;
 }
 
-#ocr-image-input {
+#ocr-image-input,
+#ocr-camera-input {
   position: absolute;
   width: 1px;
   height: 1px;
