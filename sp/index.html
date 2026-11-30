@@ -25,8 +25,12 @@
     <summary><h3>📷 恐竜データを登録</h3></summary>
     <div class="ocr-registration-content">
       <p>クライオポッドに収納した恐竜の情報画像を選択または撮影して「読み取り実行」をしてください。読み取り結果に誤りがある場合は修正して登録してください。</p>
-      <label class="ocr-file-label" for="ocr-image-input">ゲーム画面の写真を選択 / カメラで撮影</label>
-      <input id="ocr-image-input" type="file" accept="image/*" capture="environment">
+      <div class="ocr-file-actions">
+        <label class="ocr-file-label" for="ocr-image-input">写真を選択</label>
+        <label class="ocr-file-label" for="ocr-camera-input">カメラで撮影</label>
+      </div>
+      <input id="ocr-image-input" type="file" accept="image/*">
+      <input id="ocr-camera-input" type="file" accept="image/*" capture="environment">
       <img id="ocr-image-preview" alt="選択したゲーム画面のプレビュー" hidden>
       <div id="image-crop-controls" hidden>
         <button id="open-image-crop-btn" type="button">画像全体をトリミング</button>

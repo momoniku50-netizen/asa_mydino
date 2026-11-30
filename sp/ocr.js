@@ -1,4 +1,5 @@
 const ocrImageInput = document.getElementById('ocr-image-input');
+const ocrCameraInput = document.getElementById('ocr-camera-input');
 const ocrPreview = document.getElementById('ocr-image-preview');
 const runOcrButton = document.getElementById('run-ocr-btn');
 const ocrStatus = document.getElementById('ocr-status');
@@ -1101,8 +1102,9 @@ function applyOcrValues() {
   );
 }
 
-ocrImageInput.addEventListener('change', () => {
-  const file = ocrImageInput.files[0];
+function handleOcrImageSelection(selectedInput) {
+  const file = selectedInput.files[0];
+  (selectedInput === ocrImageInput ? ocrCameraInput : ocrImageInput).value = '';
   runOcrButton.disabled = !file;
   closeImageCropEditor();
   ocrImageCanvas = null;
@@ -1115,7 +1117,10 @@ ocrImageInput.addEventListener('change', () => {
   ocrPreview.hidden = !file;
   if (file) ocrPreview.src = previewUrl;
   setOcrStatus(file ? '写真を選択しました。読み取りを開始できます。' : '');
-});
+}
+
+ocrImageInput.addEventListener('change', () => handleOcrImageSelection(ocrImageInput));
+ocrCameraInput.addEventListener('change', () => handleOcrImageSelection(ocrCameraInput));
 
 document.getElementById('open-image-crop-btn').addEventListener('click', async () => {
   if (!previewUrl) return;
