@@ -685,7 +685,6 @@ function guessColorIdFromRegion(rgb) {
 }
 
 async function recognizeCryopodColorIds(worker, image, species, croppedColorImage = false) {
-  // お作りの getCreatureRegions を優先して使用（エイリアスや変種名にも対応）
   const regionMap = typeof getCreatureRegions === 'function'
     ? getCreatureRegions(species)
     : (typeof ASA_COLOR_REGIONS !== 'undefined'
@@ -702,7 +701,6 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
   const imageWidth = image.naturalWidth || image.width;
   const imageHeight = image.naturalHeight || image.height;
 
-  // 手動切り出し時は、その恐竜の有効枠数（ダエオドンなら3等分）で分割する
   const swatches = croppedColorImage
     ? {
       canvas: image,
@@ -730,15 +728,14 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
   const imageData = swatches.canvas.getContext('2d', { willReadFrequently: true })
     .getImageData(0, 0, swatches.canvas.width, swatches.canvas.height).data;
 
-  // 無効リージョンは最初から '0' で埋める
   const colorIds = Array(6).fill('0');
   let unresolved = false;
 
   for (let index = 0; index < swatches.runs.length; index++) {
     const run = swatches.runs[index];
-    // 枠の境界線（隙間）を避けて中央付近を切り出す
-    const marginX = Math.max(2, Math.round(run.width * 0.10));
-    const marginY = Math.max(2, Math.round(swatches.height * 0.10));
+    // 左右の黒枠線を「1」や「3」と誤認識するのを防ぐため、左右16%・上下12%をカット
+    const marginX = Math.max(3, Math.round(run.width * 0.16));
+    const marginY = Math.max(2, Math.round(swatches.height * 0.12));
     const x = Math.max(0, run.x + marginX);
     const y = Math.max(0, swatches.y + marginY);
     const width = Math.max(8, run.width - marginX * 2);
@@ -753,12 +750,12 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
     baseCtx.imageSmoothingQuality = 'high';
     baseCtx.drawImage(swatches.canvas, x, y, width, height, 0, 0, baseCanvas.width, baseCanvas.height);
 
-    // 枠のフチ（背景色）の平均明るさを計算
     const srcImg = baseCtx.getImageData(0, 0, baseCanvas.width, baseCanvas.height);
     const d = srcImg.data;
     const w = baseCanvas.width;
     const h = baseCanvas.height;
 
+    // 枠の四隅（背景部分）の平均輝度を取得
     let bgSum = 0, bgCount = 0;
     for (let py = 0; py < h; py++) {
       for (let px = 0; px < w; px++) {
@@ -771,14 +768,14 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
     }
     const bgLum = bgCount > 0 ? bgSum / bgCount : 128;
 
-    // パターンA：暗い背景上の「白い文字」を抽出（例：14, 42 など）
+    // パターンA：暗い背景上の「白い文字」を抽出
     const brightTextCanvas = document.createElement('canvas');
     brightTextCanvas.width = w;
     brightTextCanvas.height = h;
     const brightCtx = brightTextCanvas.getContext('2d');
     const brightImg = brightCtx.createImageData(w, h);
 
-    // パターンB：明るい背景（36の白など）上の「暗い文字/影」を抽出
+    // パターンB：明るい背景（36の白など）上の「暗い文字/縁取り」を抽出
     const darkTextCanvas = document.createElement('canvas');
     darkTextCanvas.width = w;
     darkTextCanvas.height = h;
@@ -789,11 +786,12 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
       const p = i * 4;
       const lum = d[p] * 0.299 + d[p + 1] * 0.587 + d[p + 2] * 0.114;
 
-      const valA = (lum - bgLum) > 20 ? 0 : 255;
+      const valA = (lum - bgLum) > 18 ? 0 : 255;
       brightImg.data[p] = brightImg.data[p + 1] = brightImg.data[p + 2] = valA;
       brightImg.data[p + 3] = 255;
 
-      const valB = (bgLum - lum) > 25 ? 0 : 255;
+      // 白背景(36)の薄いグレー縁取りも拾えるようしきい値を 16 に設定
+      const valB = (bgLum - lum) > 16 ? 0 : 255;
       darkImg.data[p] = darkImg.data[p + 1] = darkImg.data[p + 2] = valB;
       darkImg.data[p + 3] = 255;
     }
@@ -801,8 +799,7 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
     darkCtx.putImageData(darkImg, 0, 0);
 
     const candidates = [];
-    // 背景が明るい(180以上)ならdarkTextを優先、そうでなければbrightTextを優先
-    const canvases = bgLum > 180
+    const canvases = bgLum > 170
       ? [darkTextCanvas, baseCanvas, brightTextCanvas]
       : [brightTextCanvas, baseCanvas, darkTextCanvas];
 
@@ -822,6 +819,7 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
     }
     candidates.sort((a, b) => b.confidence - a.confidence);
 
+    // 枠の背景RGBを取得して、ARKのカラーデータと照合する
     const rgb = getSwatchRgbFromRegion(
       imageData,
       swatches.canvas.width,
@@ -832,12 +830,27 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
     );
     const guessedId = guessColorIdFromRegion(rgb);
 
-    // OCR結果があれば採用（信頼度20以上）、なければ色からの推測を使う
-    const bestOcr = candidates.find(c => c.confidence >= 20);
-    const colorId = bestOcr ? bestOcr.text : guessedId;
+    // 1. まず「OCRの候補」の中で、背景のRGB色と矛盾しないもの（色距離65以内）を探す
+    let colorId = candidates.find(candidate => {
+      const color = getAllArkColors().find(item => item.id === Number(candidate.text));
+      if (!color || !/^#[0-9a-f]{6}$/i.test(color.hex)) return false;
+      const distance = Math.hypot(...color.hex.slice(1).match(/.{2}/g)
+        .map((value, channel) => parseInt(value, 16) - rgb[channel]));
+      return distance <= 65 && candidate.confidence >= 15;
+    })?.text;
+
+    // 2. 色一致するOCR候補がなければ、背景色からの推測（guessedId）を使う
+    if (!colorId && guessedId) {
+      colorId = guessedId;
+    }
+
+    // 3. それでも決まらず、OCRが極めて高い自信（75以上）で読んだ数字があればそれを採用
+    if (!colorId && candidates && candidates.confidence >= 75) {
+      colorId = candidates.text;
+    }
 
     if (!colorId) unresolved = true;
-    colorIds[regionMap[index]] = colorId;
+    colorIds[regionMap[index]] = colorId || '';
   }
 
   return {
@@ -847,6 +860,7 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
       : ''
   };
 }
+
 
 
 
