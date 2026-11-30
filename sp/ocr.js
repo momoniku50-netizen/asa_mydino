@@ -31,6 +31,8 @@ let colorCropSourceUrl = null;
 let ocrImageCanvas = null;
 let colorCropCanvas = null;
 let ocrResultText = '';
+let backCameraDevices = [];
+let currentBackCameraIndex = 0;
 const NUMERIC_OCR_MARKER = '[NUMERIC OCR]';
 
 function setOcrStatus(message, isError = false) {
@@ -1148,37 +1150,89 @@ function closeCameraDialog() {
   if (cameraDialog.open) cameraDialog.close();
 }
 
-async function openCameraDialog() {
+async function openCameraDialog(switchCamera = false) {
   cameraDialog.showModal();
   const requestId = ++cameraRequestId;
   cameraStatus.textContent = 'カメラを起動しています...';
   cameraFallbackLabel.hidden = true;
   captureCameraButton.disabled = true;
+
   try {
     if (!navigator.mediaDevices ||
       typeof navigator.mediaDevices.getUserMedia !== 'function') {
       throw new Error('ページ内カメラを利用できません。HTTPS接続をご確認ください。');
     }
+
+    // 背面カメラの一覧を取得（初回のみ）
+    if (backCameraDevices.length === 0) {
+      // 権限取得のために一度仮起動
+      const tempStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      tempStream.getTracks().forEach(t => t.stop());
+
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      backCameraDevices = devices.filter(d =>
+        d.kind === 'videoinput' &&
+        (d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('rear') || d.label.includes('背面'))
+      );
+      // 背面カメラが複数ある場合、一番最後のIDがメイン（1x広角）であることが多い
+      if (backCameraDevices.length > 1) {
+        currentBackCameraIndex = backCameraDevices.length - 1;
+      }
+    }
+
+    if (switchCamera && backCameraDevices.length > 1) {
+      currentBackCameraIndex = (currentBackCameraIndex + 1) % backCameraDevices.length;
+    }
+
+    stopCameraStream();
+
+    // カメラ指定（複数あればdeviceIdを直接指定）
+    const videoConstraints = {
+      width: { ideal: 3840 },
+      height: { ideal: 2160 },
+      focusMode: 'continuous'
+    };
+
+    if (backCameraDevices.length > 0) {
+      videoConstraints.deviceId = { exact: backCameraDevices[currentBackCameraIndex].deviceId };
+    } else {
+      videoConstraints.facingMode = 'environment';
+    }
+
     const stream = await navigator.mediaDevices.getUserMedia({
-  video: {
-    facingMode: 'environment', // 背面カメラ
-    width: { ideal: 3840 },    // 4K相当をリクエスト（端末の最大解像度が選ばれる）
-    height: { ideal: 2160 },
-    focusMode: 'continuous'    // オートフォーカスを継続させる
-  },
+      video: videoConstraints,
       audio: false
     });
+
     if (!cameraDialog.open || requestId !== cameraRequestId) {
       stream.getTracks().forEach(track => track.stop());
       return;
     }
+
     cameraStream = stream;
     cameraPreview.srcObject = cameraStream;
     await cameraPreview.play();
+
     if (!cameraDialog.open || requestId !== cameraRequestId) {
       stopCameraStream();
       return;
     }
+
+    // 複数カメラがある場合、ダイアログ内に切り替えボタンを自動追加
+    let switchBtn = document.getElementById('switch-camera-lens-btn');
+    if (backCameraDevices.length > 1) {
+      if (!switchBtn) {
+        switchBtn = document.createElement('button');
+        switchBtn.id = 'switch-camera-lens-btn';
+        switchBtn.type = 'button';
+        switchBtn.textContent = 'レンズ切替';
+        switchBtn.style.marginLeft = '8px';
+        switchBtn.addEventListener('click', () => openCameraDialog(true));
+        captureCameraButton.parentNode.insertBefore(switchBtn, captureCameraButton.nextSibling);
+      }
+      switchBtn.textContent = `レンズ切替 (${currentBackCameraIndex + 1}/${backCameraDevices.length})`;
+    }
+
     captureCameraButton.disabled = false;
     cameraStatus.textContent =
       '枠は目安です。画面が枠内に収まらなくても構いません。中央線に合わせて傾きを整えてください。';
@@ -1265,7 +1319,7 @@ ocrCameraInput.addEventListener('change', () => {
   closeCameraDialog();
   handleOcrImageFile(file);
 });
-document.getElementById('open-camera-btn').addEventListener('click', openCameraDialog);
+document.getElementById('open-camera-btn').addEventListener('click', () => openCameraDialog(false));
 document.getElementById('cancel-camera-btn').addEventListener('click', closeCameraDialog);
 captureCameraButton.addEventListener('click', captureCameraImage);
 cameraDialog.addEventListener('close', () => {
