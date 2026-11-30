@@ -8,9 +8,11 @@ const ocrRegistration = document.getElementById('ocr-registration');
 const imageCropControls = document.getElementById('image-crop-controls');
 const imageCropImage = document.getElementById('image-crop-image');
 const imageCropEditor = document.getElementById('image-crop-editor');
+const imageCropDialogStatus = document.getElementById('image-crop-dialog-status');
 const colorCropControls = document.getElementById('color-crop-controls');
 const colorCropImage = document.getElementById('color-crop-image');
 const colorCropEditor = document.getElementById('color-crop-editor');
+const colorCropDialogStatus = document.getElementById('color-crop-dialog-status');
 const colorCropPreview = document.getElementById('color-crop-preview');
 const clearColorCropButton = document.getElementById('clear-color-crop-btn');
 let ocrWorkerPromise = null;
@@ -72,15 +74,18 @@ function loadCropperLibrary() {
 }
 
 function closeColorCropEditor() {
-  if (cropperInstance) {
-    cropperInstance.destroy();
-    cropperInstance = null;
-  }
-  colorCropEditor.hidden = true;
+  destroyCropperInstance();
+  if (colorCropEditor.open) colorCropEditor.close();
+}
+
+function destroyCropperInstance() {
+  if (!cropperInstance) return;
+  cropperInstance.destroy();
+  cropperInstance = null;
 }
 
 function resetColorCrop(message = '') {
-  if (!colorCropEditor.hidden) closeColorCropEditor();
+  if (colorCropEditor.open) closeColorCropEditor();
   colorCropCanvas = null;
   colorCropPreview.removeAttribute('src');
   colorCropPreview.hidden = true;
@@ -90,22 +95,22 @@ function resetColorCrop(message = '') {
 }
 
 function closeImageCropEditor() {
-  if (cropperInstance) {
-    cropperInstance.destroy();
-    cropperInstance = null;
-  }
-  imageCropEditor.hidden = true;
+  destroyCropperInstance();
+  if (imageCropEditor.open) imageCropEditor.close();
 }
+
+imageCropEditor.addEventListener('close', destroyCropperInstance);
+colorCropEditor.addEventListener('close', destroyCropperInstance);
 
 function openImageCropEditor() {
   closeColorCropEditor();
   closeImageCropEditor();
-  imageCropEditor.hidden = false;
+  imageCropEditor.showModal();
   const sourceUrl = ocrImageCanvas
     ? ocrImageCanvas.toDataURL('image/png')
     : previewUrl;
   const initializeCropper = () => {
-    if (cropperInstance || imageCropEditor.hidden) return;
+    if (cropperInstance || !imageCropEditor.open) return;
     cropperInstance = new window.Cropper(imageCropImage, {
       viewMode: 1,
       autoCropArea: 1,
@@ -118,14 +123,14 @@ function openImageCropEditor() {
       wheelZoomRatio: 0.05,
       cropBoxResizable: true,
       ready: () => {
-        document.getElementById('image-crop-status').textContent =
+        imageCropDialogStatus.textContent =
           'OCRに使う範囲を選択してください。スマートフォンはピンチ、PCはホイールで拡大できます。';
       }
     });
   };
   imageCropImage.onload = initializeCropper;
   imageCropImage.onerror = () => {
-    setOcrStatus('トリミング用の画像を開けませんでした。', true);
+    imageCropDialogStatus.textContent = 'トリミング用の画像を開けませんでした。';
   };
   imageCropImage.src = sourceUrl;
   if (imageCropImage.complete && imageCropImage.naturalWidth) initializeCropper();
@@ -134,12 +139,12 @@ function openImageCropEditor() {
 function openColorCropEditor() {
   closeImageCropEditor();
   closeColorCropEditor();
-  colorCropEditor.hidden = false;
+  colorCropEditor.showModal();
   colorCropSourceUrl = ocrImageCanvas
     ? ocrImageCanvas.toDataURL('image/png')
     : previewUrl;
   const initializeCropper = () => {
-    if (cropperInstance || colorCropEditor.hidden) return;
+    if (cropperInstance || !colorCropEditor.open) return;
     cropperInstance = new window.Cropper(colorCropImage, {
       viewMode: 1,
       autoCropArea: 0.85,
@@ -152,14 +157,14 @@ function openColorCropEditor() {
       wheelZoomRatio: 0.05,
       cropBoxResizable: true,
       ready: () => {
-        document.getElementById('color-crop-status').textContent =
+        colorCropDialogStatus.textContent =
           'カラーIDの行全体を囲んでください。スマートフォンはピンチ、PCはホイールで拡大できます。';
       }
     });
   };
   colorCropImage.onload = initializeCropper;
   colorCropImage.onerror = () => {
-    setOcrStatus('切り出し用の画像を開けませんでした。', true);
+    colorCropDialogStatus.textContent = '切り出し用の画像を開けませんでした。';
   };
   if (colorCropImage.src === colorCropSourceUrl &&
     colorCropImage.complete && colorCropImage.naturalWidth) {
@@ -1145,7 +1150,8 @@ document.getElementById('use-image-crop-btn').addEventListener('click', () => {
     imageSmoothingQuality: 'high'
   });
   if (!croppedCanvas) {
-    setOcrStatus('画像をトリミングできませんでした。範囲を選び直してください。', true);
+    imageCropDialogStatus.textContent =
+      '画像をトリミングできませんでした。範囲を選び直してください。';
     return;
   }
   ocrImageCanvas = croppedCanvas;
@@ -1177,7 +1183,7 @@ document.getElementById('use-color-crop-btn').addEventListener('click', () => {
   if (!cropperInstance) return;
   const cropData = cropperInstance.getData();
   if (cropData.height <= 0 || cropData.width / cropData.height < 4) {
-    document.getElementById('color-crop-status').textContent =
+    colorCropDialogStatus.textContent =
       'カラーIDの横一列だけを切り出してください（幅が高さの4倍以上）。';
     return;
   }
@@ -1189,7 +1195,8 @@ document.getElementById('use-color-crop-btn').addEventListener('click', () => {
     imageSmoothingQuality: 'high'
   });
   if (!croppedCanvas) {
-    setOcrStatus('カラー欄を切り出せませんでした。範囲を選び直してください。', true);
+    colorCropDialogStatus.textContent =
+      'カラー欄を切り出せませんでした。範囲を選び直してください。';
     return;
   }
   colorCropCanvas = croppedCanvas;
