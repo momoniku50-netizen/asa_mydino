@@ -6,6 +6,12 @@ const speciesTabsEl = document.getElementById('species-tabs'), tbody = document.
 const countDisplay = document.getElementById('count-display');
 const toggleFilterBtn = document.getElementById('toggle-filter-btn'), filterBody = document.getElementById('filter-body');
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+
 function refreshCurrentView() {
   if (typeof viewMode !== 'undefined' && viewMode === 'MATRIX') renderColorMatrix();
   else renderTable();
@@ -44,41 +50,62 @@ function handleFiles(fileList) {
   });
 }
 
-document.getElementById('calc-pair-btn').addEventListener('click', calculateBestPairs);
-document.getElementById('copy-ai-btn').addEventListener('click', copyAiConsultText);
 document.getElementById('open-traits-btn').addEventListener('click', openTraitsModal);
 document.getElementById('open-colors-btn').addEventListener('click', openColorsModal);
-document.getElementById('toggle-help-btn').addEventListener('click', () => {
-  const box = document.getElementById('help-box'); box.style.display = box.style.display === 'none' ? 'block' : 'none';
-});
-document.getElementById('copy-path-btn').addEventListener('click', () => {
-  navigator.clipboard.writeText(document.getElementById('export-path').textContent); alert('フォルダパスをコピーしました！');
-});
+const toggleHelpButton = document.getElementById('toggle-help-btn');
+if (toggleHelpButton) {
+  toggleHelpButton.addEventListener('click', () => {
+    const box = document.getElementById('help-box');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  });
+}
+const copyPathButton = document.getElementById('copy-path-btn');
+if (copyPathButton) {
+  copyPathButton.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('export-path').textContent);
+    alert('フォルダパスをコピーしました！');
+  });
+}
 toggleFilterBtn.addEventListener('click', () => {
   const isHidden = filterBody.style.display === 'none';
   filterBody.style.display = isHidden ? 'flex' : 'none';
   toggleFilterBtn.textContent = (isHidden ? '▼' : '▶') + ' 🔍 詳細絞り込み（クリックで開閉）';
 });
 
-window.addEventListener('dragover', e => e.preventDefault());
-window.addEventListener('drop', e => e.preventDefault());
-dropZone.addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', e => { handleFiles(e.target.files); fileInput.value = ''; });
-dropZone.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); dropZone.style.background = '#2e3538'; });
-dropZone.addEventListener('dragleave', e => { e.preventDefault(); e.stopPropagation(); dropZone.style.background = '#1e2122'; });
-dropZone.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); dropZone.style.background = '#1e2122'; handleFiles(e.dataTransfer.files); });
+if (dropZone && fileInput) {
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('drop', e => e.preventDefault());
+  dropZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => { handleFiles(e.target.files); fileInput.value = ''; });
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault(); e.stopPropagation(); dropZone.style.background = '#2e3538';
+  });
+  dropZone.addEventListener('dragleave', e => {
+    e.preventDefault(); e.stopPropagation(); dropZone.style.background = '#1e2122';
+  });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); e.stopPropagation(); dropZone.style.background = '#1e2122';
+    handleFiles(e.dataTransfer.files);
+  });
+}
 
 function renderSpeciesTabs() {
   speciesTabsEl.innerHTML = '';
   const counts = {};
   dinoList.forEach(d => { counts[d.species] = (counts[d.species] || 0) + 1; });
   const names = Object.keys(counts).sort();
-  if (!names.length) { speciesTabsEl.innerHTML = '<span style="color:#777; font-size:13px;">データがありません。.iniファイルをドロップしてください。</span>'; return; }
+  if (!names.length) {
+    const message = fileInput
+      ? 'データがありません。.iniファイルをドロップしてください。'
+      : 'データがありません。恐竜データを登録してください。';
+    speciesTabsEl.innerHTML = `<span style="color:#777; font-size:13px;">${message}</span>`;
+    return;
+  }
   names.forEach(sp => {
     const btn = document.createElement('button');
     btn.className = 'species-tab' + (sp === selectedSpecies ? ' active' : '');
     btn.textContent = `${sp} (${counts[sp]})`;
-    btn.onclick = () => { selectedSpecies = sp; document.getElementById('pair-result-box').style.display = 'none'; renderSpeciesTabs(); refreshCurrentView(); };
+    btn.onclick = () => { selectedSpecies = sp; renderSpeciesTabs(); refreshCurrentView(); };
     speciesTabsEl.appendChild(btn);
   });
 }
