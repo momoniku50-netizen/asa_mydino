@@ -685,9 +685,13 @@ function guessColorIdFromRegion(rgb) {
 }
 
 async function recognizeCryopodColorIds(worker, image, species, croppedColorImage = false) {
-  const regionMap = typeof ASA_COLOR_REGIONS === 'undefined'
-    ? null
-    : ASA_COLOR_REGIONS[species.toUpperCase().replace(/\s+/g, ' ').trim()];
+  // お作りの getCreatureRegions を優先して使用（エイリアスや変種名にも対応）
+  const regionMap = typeof getCreatureRegions === 'function'
+    ? getCreatureRegions(species)
+    : (typeof ASA_COLOR_REGIONS !== 'undefined'
+      ? ASA_COLOR_REGIONS[species.toUpperCase().replace(/\s+/g, ' ').trim()]
+      : null);
+
   if (!regionMap || !regionMap.length) {
     return {
       colorIds: Array(6).fill(''),
@@ -697,6 +701,8 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
 
   const imageWidth = image.naturalWidth || image.width;
   const imageHeight = image.naturalHeight || image.height;
+
+  // 手動切り出し時は、その恐竜の有効枠数（ダエオドンなら3等分）で分割する
   const swatches = croppedColorImage
     ? {
       canvas: image,
@@ -723,73 +729,85 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
 
   const imageData = swatches.canvas.getContext('2d', { willReadFrequently: true })
     .getImageData(0, 0, swatches.canvas.width, swatches.canvas.height).data;
+
+  // 無効リージョンは最初から '0' で埋める
   const colorIds = Array(6).fill('0');
   let unresolved = false;
 
   for (let index = 0; index < swatches.runs.length; index++) {
     const run = swatches.runs[index];
-    // 枠の左右の黒線（境界線）を少し内側によけて切り出す（誤認識防止）
-    const marginX = Math.max(2, Math.round(run.width * 0.08));
-    const marginY = Math.max(2, Math.round(swatches.height * 0.08));
+    // 枠の境界線（隙間）を避けて中央付近を切り出す
+    const marginX = Math.max(2, Math.round(run.width * 0.10));
+    const marginY = Math.max(2, Math.round(swatches.height * 0.10));
     const x = Math.max(0, run.x + marginX);
     const y = Math.max(0, swatches.y + marginY);
     const width = Math.max(8, run.width - marginX * 2);
     const height = Math.max(8, swatches.height - marginY * 2);
 
-    const scale = Math.max(3, Math.min(8, Math.floor(360 / width)));
-    const enlarged = document.createElement('canvas');
-    enlarged.width = width * scale;
-    enlarged.height = height * scale;
-    const enlargedContext = enlarged.getContext('2d');
-    enlargedContext.imageSmoothingEnabled = true;
-    enlargedContext.imageSmoothingQuality = 'high';
-    enlargedContext.drawImage(swatches.canvas, x, y, width, height, 0, 0, enlarged.width, enlarged.height);
+    const scale = Math.max(4, Math.min(8, Math.floor(320 / width)));
+    const baseCanvas = document.createElement('canvas');
+    baseCanvas.width = width * scale;
+    baseCanvas.height = height * scale;
+    const baseCtx = baseCanvas.getContext('2d');
+    baseCtx.imageSmoothingEnabled = true;
+    baseCtx.imageSmoothingQuality = 'high';
+    baseCtx.drawImage(swatches.canvas, x, y, width, height, 0, 0, baseCanvas.width, baseCanvas.height);
 
-    // --- 白飛び対策：周囲より暗い輪郭（文字の黒縁）だけを抽出するCanvasを作成 ---
-    const edgeCanvas = document.createElement('canvas');
-    edgeCanvas.width = enlarged.width;
-    edgeCanvas.height = enlarged.height;
-    const edgeContext = edgeCanvas.getContext('2d');
-    edgeContext.drawImage(enlarged, 0, 0);
-    const edgeImgData = edgeContext.getImageData(0, 0, edgeCanvas.width, edgeCanvas.height);
-    const src = edgeImgData.data;
-    const w = edgeCanvas.width;
-    const h = edgeCanvas.height;
+    // 枠のフチ（背景色）の平均明るさを計算
+    const srcImg = baseCtx.getImageData(0, 0, baseCanvas.width, baseCanvas.height);
+    const d = srcImg.data;
+    const w = baseCanvas.width;
+    const h = baseCanvas.height;
 
-    const gray = new Float32Array(w * h);
-    for (let i = 0; i < w * h; i++) {
-      const p = i * 4;
-      gray[i] = src[p] * 0.299 + src[p + 1] * 0.587 + src[p + 2] * 0.114;
-    }
-
-    const radius = Math.max(3, Math.round(w * 0.045));
+    let bgSum = 0, bgCount = 0;
     for (let py = 0; py < h; py++) {
       for (let px = 0; px < w; px++) {
-        let sum = 0, count = 0;
-        for (let dy = -radius; dy <= radius; dy += 2) {
-          const ny = py + dy;
-          if (ny < 0 || ny >= h) continue;
-          for (let dx = -radius; dx <= radius; dx += 2) {
-            const nx = px + dx;
-            if (nx < 0 || nx >= w) continue;
-            sum += gray[ny * w + nx];
-            count++;
-          }
+        if (px < w * 0.15 || px > w * 0.85 || py < h * 0.15 || py > h * 0.85) {
+          const p = (py * w + px) * 4;
+          bgSum += d[p] * 0.299 + d[p + 1] * 0.587 + d[p + 2] * 0.114;
+          bgCount++;
         }
-        const val = (sum / count - gray[py * w + px]) > 10 ? 0 : 255;
-        const p = (py * w + px) * 4;
-        src[p] = val;
-        src[p + 1] = val;
-        src[p + 2] = val;
       }
     }
-    edgeContext.putImageData(edgeImgData, 0, 0);
-    // -------------------------------------------------------------------------
+    const bgLum = bgCount > 0 ? bgSum / bgCount : 128;
+
+    // パターンA：暗い背景上の「白い文字」を抽出（例：14, 42 など）
+    const brightTextCanvas = document.createElement('canvas');
+    brightTextCanvas.width = w;
+    brightTextCanvas.height = h;
+    const brightCtx = brightTextCanvas.getContext('2d');
+    const brightImg = brightCtx.createImageData(w, h);
+
+    // パターンB：明るい背景（36の白など）上の「暗い文字/影」を抽出
+    const darkTextCanvas = document.createElement('canvas');
+    darkTextCanvas.width = w;
+    darkTextCanvas.height = h;
+    const darkCtx = darkTextCanvas.getContext('2d');
+    const darkImg = darkCtx.createImageData(w, h);
+
+    for (let i = 0; i < w * h; i++) {
+      const p = i * 4;
+      const lum = d[p] * 0.299 + d[p + 1] * 0.587 + d[p + 2] * 0.114;
+
+      const valA = (lum - bgLum) > 20 ? 0 : 255;
+      brightImg.data[p] = brightImg.data[p + 1] = brightImg.data[p + 2] = valA;
+      brightImg.data[p + 3] = 255;
+
+      const valB = (bgLum - lum) > 25 ? 0 : 255;
+      darkImg.data[p] = darkImg.data[p + 1] = darkImg.data[p + 2] = valB;
+      darkImg.data[p + 3] = 255;
+    }
+    brightCtx.putImageData(brightImg, 0, 0);
+    darkCtx.putImageData(darkImg, 0, 0);
 
     const candidates = [];
-    // 「元画像(enlarged)」と「黒縁抽出画像(edgeCanvas)」の両方でOCRを実行
-    for (const targetCanvas of [edgeCanvas, enlarged]) {
-      for (const pageSegMode of ['7', '8', '10']) {
+    // 背景が明るい(180以上)ならdarkTextを優先、そうでなければbrightTextを優先
+    const canvases = bgLum > 180
+      ? [darkTextCanvas, baseCanvas, brightTextCanvas]
+      : [brightTextCanvas, baseCanvas, darkTextCanvas];
+
+    for (const targetCanvas of canvases) {
+      for (const pageSegMode of ['7', '8']) {
         await worker.setParameters({
           tessedit_char_whitelist: '0123456789',
           tessedit_pageseg_mode: pageSegMode
@@ -814,21 +832,10 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
     );
     const guessedId = guessColorIdFromRegion(rgb);
 
-    // 直撮りによる色ズレを考慮し、色距離の許容範囲を 35 -> 75 に緩和
-    let recognizedId = candidates.find(candidate => {
-      const color = getAllArkColors().find(item => item.id === Number(candidate.text));
-      if (!color) return false;
-      const distance = Math.hypot(...color.hex.slice(1).match(/.{2}/g)
-        .map((value, channel) => parseInt(value, 16) - rgb[channel]));
-      return distance <= 75 && candidate.confidence >= (guessedId ? 15 : 25);
-    })?.text;
+    // OCR結果があれば採用（信頼度20以上）、なければ色からの推測を使う
+    const bestOcr = candidates.find(c => c.confidence >= 20);
+    const colorId = bestOcr ? bestOcr.text : guessedId;
 
-    // 色距離チェックで弾かれた場合でも、OCRの信頼度が非常に高い（60以上）なら採用する
-    if (!recognizedId && candidates[0] && candidates[0].confidence >= 60) {
-      recognizedId = candidates[0].text;
-    }
-
-    const colorId = recognizedId || guessedId;
     if (!colorId) unresolved = true;
     colorIds[regionMap[index]] = colorId;
   }
@@ -840,6 +847,7 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
       : ''
   };
 }
+
 
 
 function detectCryopodGender(image) {
