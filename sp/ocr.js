@@ -709,17 +709,15 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
       })
     }
     : findCryopodColorSwatches(image, regionMap.length);
+
   if (!swatches) {
     const colorIds = Array(6).fill('');
-    regionMap.forEach(region => { colorIds[region] = ''; });
-    regionMap.forEach(region => {
-      for (let index = 0; index < 6; index++) {
-        if (!regionMap.includes(index)) colorIds[index] = '0';
-      }
-    });
+    for (let index = 0; index < 6; index++) {
+      if (!regionMap.includes(index)) colorIds[index] = '0';
+    }
     return {
       colorIds,
-      warning: `カラー枠を${regionMap.length}個として特定できませんでした。リージョン位置を確認してください。`
+      warning: `カラー枠を${regionMap.length}個として特定できませんでした。「カラーID欄を切り出す」をお試しください。`
     };
   }
 
@@ -727,43 +725,81 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
     .getImageData(0, 0, swatches.canvas.width, swatches.canvas.height).data;
   const colorIds = Array(6).fill('0');
   let unresolved = false;
+
   for (let index = 0; index < swatches.runs.length; index++) {
     const run = swatches.runs[index];
-    const x = Math.max(0, run.x - 1);
-    const width = Math.min(swatches.canvas.width - x, run.width + 2);
-    const crop = document.createElement('canvas');
-    crop.width = width;
-    crop.height = swatches.height;
-    crop.getContext('2d').drawImage(
-      swatches.canvas,
-      x,
-      swatches.y,
-      width,
-      swatches.height,
-      0,
-      0,
-      width,
-      swatches.height
-    );
-    const scale = Math.max(2, Math.min(6, Math.floor(320 / width)));
+    // 枠の左右の黒線（境界線）を少し内側によけて切り出す（誤認識防止）
+    const marginX = Math.max(2, Math.round(run.width * 0.08));
+    const marginY = Math.max(2, Math.round(swatches.height * 0.08));
+    const x = Math.max(0, run.x + marginX);
+    const y = Math.max(0, swatches.y + marginY);
+    const width = Math.max(8, run.width - marginX * 2);
+    const height = Math.max(8, swatches.height - marginY * 2);
+
+    const scale = Math.max(3, Math.min(8, Math.floor(360 / width)));
     const enlarged = document.createElement('canvas');
-    enlarged.width = crop.width * scale;
-    enlarged.height = crop.height * scale;
+    enlarged.width = width * scale;
+    enlarged.height = height * scale;
     const enlargedContext = enlarged.getContext('2d');
-    enlargedContext.imageSmoothingEnabled = false;
-    enlargedContext.drawImage(crop, 0, 0, enlarged.width, enlarged.height);
+    enlargedContext.imageSmoothingEnabled = true;
+    enlargedContext.imageSmoothingQuality = 'high';
+    enlargedContext.drawImage(swatches.canvas, x, y, width, height, 0, 0, enlarged.width, enlarged.height);
+
+    // --- 白飛び対策：周囲より暗い輪郭（文字の黒縁）だけを抽出するCanvasを作成 ---
+    const edgeCanvas = document.createElement('canvas');
+    edgeCanvas.width = enlarged.width;
+    edgeCanvas.height = enlarged.height;
+    const edgeContext = edgeCanvas.getContext('2d');
+    edgeContext.drawImage(enlarged, 0, 0);
+    const edgeImgData = edgeContext.getImageData(0, 0, edgeCanvas.width, edgeCanvas.height);
+    const src = edgeImgData.data;
+    const w = edgeCanvas.width;
+    const h = edgeCanvas.height;
+
+    const gray = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const p = i * 4;
+      gray[i] = src[p] * 0.299 + src[p + 1] * 0.587 + src[p + 2] * 0.114;
+    }
+
+    const radius = Math.max(3, Math.round(w * 0.045));
+    for (let py = 0; py < h; py++) {
+      for (let px = 0; px < w; px++) {
+        let sum = 0, count = 0;
+        for (let dy = -radius; dy <= radius; dy += 2) {
+          const ny = py + dy;
+          if (ny < 0 || ny >= h) continue;
+          for (let dx = -radius; dx <= radius; dx += 2) {
+            const nx = px + dx;
+            if (nx < 0 || nx >= w) continue;
+            sum += gray[ny * w + nx];
+            count++;
+          }
+        }
+        const val = (sum / count - gray[py * w + px]) > 10 ? 0 : 255;
+        const p = (py * w + px) * 4;
+        src[p] = val;
+        src[p + 1] = val;
+        src[p + 2] = val;
+      }
+    }
+    edgeContext.putImageData(edgeImgData, 0, 0);
+    // -------------------------------------------------------------------------
 
     const candidates = [];
-    for (const pageSegMode of ['7', '8', '10']) {
-      await worker.setParameters({
-        tessedit_char_whitelist: '0123456789',
-        tessedit_pageseg_mode: pageSegMode
-      });
-      const result = await worker.recognize(enlarged);
-      const text = result.data.text.trim().replace(/\s/g, '');
-      if (/^\d{1,3}$/.test(text) &&
-        getAllArkColors().some(color => color.id === Number(text))) {
-        candidates.push({ text, confidence: result.data.confidence || 0 });
+    // 「元画像(enlarged)」と「黒縁抽出画像(edgeCanvas)」の両方でOCRを実行
+    for (const targetCanvas of [edgeCanvas, enlarged]) {
+      for (const pageSegMode of ['7', '8', '10']) {
+        await worker.setParameters({
+          tessedit_char_whitelist: '0123456789',
+          tessedit_pageseg_mode: pageSegMode
+        });
+        const result = await worker.recognize(targetCanvas);
+        const text = result.data.text.trim().replace(/\s/g, '');
+        if (/^\d{1,3}$/.test(text) &&
+          getAllArkColors().some(color => color.id === Number(text))) {
+          candidates.push({ text, confidence: result.data.confidence || 0 });
+        }
       }
     }
     candidates.sort((a, b) => b.confidence - a.confidence);
@@ -777,13 +813,21 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
       swatches.height
     );
     const guessedId = guessColorIdFromRegion(rgb);
+
+    // 直撮りによる色ズレを考慮し、色距離の許容範囲を 35 -> 75 に緩和
     let recognizedId = candidates.find(candidate => {
       const color = getAllArkColors().find(item => item.id === Number(candidate.text));
       if (!color) return false;
       const distance = Math.hypot(...color.hex.slice(1).match(/.{2}/g)
         .map((value, channel) => parseInt(value, 16) - rgb[channel]));
-      return distance <= 35 && candidate.confidence >= (guessedId ? 15 : 25);
+      return distance <= 75 && candidate.confidence >= (guessedId ? 15 : 25);
     })?.text;
+
+    // 色距離チェックで弾かれた場合でも、OCRの信頼度が非常に高い（60以上）なら採用する
+    if (!recognizedId && candidates[0] && candidates[0].confidence >= 60) {
+      recognizedId = candidates[0].text;
+    }
+
     const colorId = recognizedId || guessedId;
     if (!colorId) unresolved = true;
     colorIds[regionMap[index]] = colorId;
@@ -796,6 +840,7 @@ async function recognizeCryopodColorIds(worker, image, species, croppedColorImag
       : ''
   };
 }
+
 
 function detectCryopodGender(image) {
   const canvas = document.createElement('canvas');
