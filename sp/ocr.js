@@ -1,11 +1,6 @@
 const ocrImageInput = document.getElementById('ocr-image-input');
 const ocrCameraInput = document.getElementById('ocr-camera-input');
 const ocrPreview = document.getElementById('ocr-image-preview');
-const cameraDialog = document.getElementById('camera-capture-dialog');
-const cameraPreview = document.getElementById('camera-preview');
-const cameraStatus = document.getElementById('camera-capture-status');
-const captureCameraButton = document.getElementById('capture-camera-image-btn');
-const cameraFallbackLabel = document.getElementById('camera-fallback-label');
 const runOcrButton = document.getElementById('run-ocr-btn');
 const ocrStatus = document.getElementById('ocr-status');
 const ocrForm = document.getElementById('ocr-entry-form');
@@ -25,14 +20,10 @@ let cropperLibraryPromise = null;
 let cropperInstance = null;
 let previewUrl = null;
 let selectedOcrFile = null;
-let cameraStream = null;
-let cameraRequestId = 0;
 let colorCropSourceUrl = null;
 let ocrImageCanvas = null;
 let colorCropCanvas = null;
 let ocrResultText = '';
-let backCameraDevices = [];
-let currentBackCameraIndex = 0;
 const NUMERIC_OCR_MARKER = '[NUMERIC OCR]';
 
 function setOcrStatus(message, isError = false) {
@@ -93,6 +84,12 @@ function destroyCropperInstance() {
   cropperInstance = null;
 }
 
+function setCropRotationButtonsEnabled(editor, enabled) {
+  editor.querySelectorAll('[data-crop-rotate]').forEach(button => {
+    button.disabled = !enabled;
+  });
+}
+
 function resetColorCrop(message = '') {
   if (colorCropEditor.open) closeColorCropEditor();
   colorCropCanvas = null;
@@ -108,12 +105,19 @@ function closeImageCropEditor() {
   if (imageCropEditor.open) imageCropEditor.close();
 }
 
-imageCropEditor.addEventListener('close', destroyCropperInstance);
-colorCropEditor.addEventListener('close', destroyCropperInstance);
+imageCropEditor.addEventListener('close', () => {
+  destroyCropperInstance();
+  setCropRotationButtonsEnabled(imageCropEditor, false);
+});
+colorCropEditor.addEventListener('close', () => {
+  destroyCropperInstance();
+  setCropRotationButtonsEnabled(colorCropEditor, false);
+});
 
 function openImageCropEditor() {
   closeColorCropEditor();
   closeImageCropEditor();
+  setCropRotationButtonsEnabled(imageCropEditor, false);
   imageCropEditor.showModal();
   const sourceUrl = ocrImageCanvas
     ? ocrImageCanvas.toDataURL('image/png')
@@ -132,6 +136,7 @@ function openImageCropEditor() {
       wheelZoomRatio: 0.05,
       cropBoxResizable: true,
       ready: () => {
+        setCropRotationButtonsEnabled(imageCropEditor, true);
         imageCropDialogStatus.textContent =
           'OCRに使う範囲を選択してください。スマートフォンはピンチ、PCはホイールで拡大できます。';
       }
@@ -148,6 +153,7 @@ function openImageCropEditor() {
 function openColorCropEditor() {
   closeImageCropEditor();
   closeColorCropEditor();
+  setCropRotationButtonsEnabled(colorCropEditor, false);
   colorCropEditor.showModal();
   colorCropSourceUrl = ocrImageCanvas
     ? ocrImageCanvas.toDataURL('image/png')
@@ -166,6 +172,7 @@ function openColorCropEditor() {
       wheelZoomRatio: 0.05,
       cropBoxResizable: true,
       ready: () => {
+        setCropRotationButtonsEnabled(colorCropEditor, true);
         colorCropDialogStatus.textContent =
           'カラーIDの行全体を囲んでください。スマートフォンはピンチ、PCはホイールで拡大できます。';
       }
@@ -1135,196 +1142,17 @@ function handleOcrImageFile(file) {
   setOcrStatus(file ? '写真を選択しました。読み取りを開始できます。' : '');
 }
 
-function stopCameraStream() {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
-  }
-  cameraPreview.srcObject = null;
-  captureCameraButton.disabled = true;
-}
-
-function closeCameraDialog() {
-  cameraRequestId++;
-  stopCameraStream();
-  if (cameraDialog.open) cameraDialog.close();
-}
-
-async function openCameraDialog(switchCamera = false) {
-  cameraDialog.showModal();
-  const requestId = ++cameraRequestId;
-  cameraStatus.textContent = 'カメラを起動しています...';
-  cameraFallbackLabel.hidden = true;
-  captureCameraButton.disabled = true;
-
-  try {
-    if (!navigator.mediaDevices ||
-      typeof navigator.mediaDevices.getUserMedia !== 'function') {
-      throw new Error('ページ内カメラを利用できません。HTTPS接続をご確認ください。');
-    }
-
-    // 背面カメラの一覧を取得（初回のみ）
-    if (backCameraDevices.length === 0) {
-      // 権限取得のために一度仮起動
-      const tempStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      tempStream.getTracks().forEach(t => t.stop());
-
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      backCameraDevices = devices.filter(d =>
-        d.kind === 'videoinput' &&
-        (d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('rear') || d.label.includes('背面'))
-      );
-      // 背面カメラが複数ある場合、一番最後のIDがメイン（1x広角）であることが多い
-      if (backCameraDevices.length > 1) {
-        currentBackCameraIndex = backCameraDevices.length - 1;
-      }
-    }
-
-    if (switchCamera && backCameraDevices.length > 1) {
-      currentBackCameraIndex = (currentBackCameraIndex + 1) % backCameraDevices.length;
-    }
-
-    stopCameraStream();
-
-    // カメラ指定（複数あればdeviceIdを直接指定）
-    const videoConstraints = {
-      width: { ideal: 3840 },
-      height: { ideal: 2160 },
-      focusMode: 'continuous'
-    };
-
-    if (backCameraDevices.length > 0) {
-      videoConstraints.deviceId = { exact: backCameraDevices[currentBackCameraIndex].deviceId };
-    } else {
-      videoConstraints.facingMode = 'environment';
-    }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: videoConstraints,
-      audio: false
-    });
-
-    if (!cameraDialog.open || requestId !== cameraRequestId) {
-      stream.getTracks().forEach(track => track.stop());
-      return;
-    }
-
-    cameraStream = stream;
-    cameraPreview.srcObject = cameraStream;
-    await cameraPreview.play();
-
-    if (!cameraDialog.open || requestId !== cameraRequestId) {
-      stopCameraStream();
-      return;
-    }
-
-    // 複数カメラがある場合、ダイアログ内に切り替えボタンを自動追加
-    let switchBtn = document.getElementById('switch-camera-lens-btn');
-    if (backCameraDevices.length > 1) {
-      if (!switchBtn) {
-        switchBtn = document.createElement('button');
-        switchBtn.id = 'switch-camera-lens-btn';
-        switchBtn.type = 'button';
-        switchBtn.textContent = 'レンズ切替';
-        switchBtn.style.marginLeft = '8px';
-        switchBtn.addEventListener('click', () => openCameraDialog(true));
-        captureCameraButton.parentNode.insertBefore(switchBtn, captureCameraButton.nextSibling);
-      }
-      switchBtn.textContent = `レンズ切替 (${currentBackCameraIndex + 1}/${backCameraDevices.length})`;
-    }
-
-    captureCameraButton.disabled = false;
-    cameraStatus.textContent =
-      '枠は目安です。画面が枠内に収まらなくても構いません。中央線に合わせて傾きを整えてください。';
-  } catch (error) {
-    if (!cameraDialog.open || requestId !== cameraRequestId) return;
-    stopCameraStream();
-    cameraStatus.textContent =
-      `カメラを起動できませんでした: ${error.message} 端末カメラを使うか、写真を選択してください。`;
-    cameraFallbackLabel.hidden = false;
-  }
-}
-
-async function captureCameraImage() {
-  if (!cameraStream) {
-    cameraStatus.textContent = 'カメラ映像を準備できません。少し待ってからお試しください。';
-    return;
-  }
-  const requestId = cameraRequestId;
-  captureCameraButton.disabled = true;
-  cameraStatus.textContent = '高画質で撮影しています...';
-
-  try {
-    let blob = null;
-    const track = cameraStream.getVideoTracks()[0];
-
-    // 1. Android Chrome等で使える静止画直接撮影（超高画質）を試す
-    if (track && 'ImageCapture' in window) {
-      try {
-        const imageCapture = new window.ImageCapture(track);
-        // 最大解像度を取得して撮影
-        const capabilities = await imageCapture.getPhotoCapabilities().catch(() => ({}));
-        const photoSettings = {};
-        if (capabilities.imageWidth && capabilities.imageWidth.max) {
-          photoSettings.imageWidth = capabilities.imageWidth.max;
-        }
-        if (capabilities.imageHeight && capabilities.imageHeight.max) {
-          photoSettings.imageHeight = capabilities.imageHeight.max;
-        }
-        blob = await imageCapture.takePhoto(photoSettings);
-      } catch (e) {
-        console.warn('ImageCaptureでの撮影に失敗したためvideoから切り出します:', e);
-      }
-    }
-
-    // 2. 非対応端末・失敗時のみ従来のvideoキャプチャを使う（フォールバック）
-    if (!blob) {
-      if (!cameraPreview.videoWidth || !cameraPreview.videoHeight) {
-        throw new Error('カメラ映像が取得できませんでした。');
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = cameraPreview.videoWidth;
-      canvas.height = cameraPreview.videoHeight;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('撮影画像を作成できませんでした。');
-      context.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
-      blob = await new Promise((resolve, reject) => {
-        canvas.toBlob(imageBlob => {
-          if (imageBlob) resolve(imageBlob);
-          else reject(new Error('撮影画像を保存できませんでした。'));
-        }, 'image/jpeg', 0.95);
-      });
-    }
-
-    if (!cameraDialog.open || requestId !== cameraRequestId) return;
-    const file = new File([blob], `camera-${Date.now()}.jpg`, {
-      type: blob.type || 'image/jpeg'
-    });
-    closeCameraDialog();
-    handleOcrImageFile(file);
-  } catch (error) {
-    if (!cameraDialog.open || requestId !== cameraRequestId) return;
-    cameraStatus.textContent = `撮影に失敗しました: ${error.message}`;
-    captureCameraButton.disabled = !cameraStream;
-  }
-}
-
-
 ocrImageInput.addEventListener('change', () => {
   handleOcrImageFile(ocrImageInput.files[0] || null);
 });
 ocrCameraInput.addEventListener('change', () => {
-  const file = ocrCameraInput.files[0] || null;
-  if (!file) return;
-  closeCameraDialog();
-  handleOcrImageFile(file);
+  handleOcrImageFile(ocrCameraInput.files[0] || null);
 });
-document.getElementById('open-camera-btn').addEventListener('click', () => openCameraDialog(false));
-document.getElementById('cancel-camera-btn').addEventListener('click', closeCameraDialog);
-captureCameraButton.addEventListener('click', captureCameraImage);
-cameraDialog.addEventListener('close', () => {
-  cameraRequestId++;
-  stopCameraStream();
+
+document.querySelectorAll('[data-crop-rotate]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (cropperInstance) cropperInstance.rotate(Number(button.dataset.cropRotate));
+  });
 });
 
 document.getElementById('open-image-crop-btn').addEventListener('click', async () => {

@@ -75,8 +75,7 @@
   margin-top: 12px;
 }
 
-.crop-editor-modal,
-.camera-capture-modal {
+.crop-editor-modal {
   box-sizing: border-box;
   width: calc(100vw - 24px);
   max-width: 900px;
@@ -93,20 +92,17 @@
   color: #eee;
 }
 
-.crop-editor-modal[open],
-.camera-capture-modal[open] {
+.crop-editor-modal[open] {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.crop-editor-modal::backdrop,
-.camera-capture-modal::backdrop {
+.crop-editor-modal::backdrop {
   background: rgb(0 0 0 / 75%);
 }
 
-.crop-editor-modal h3,
-.camera-capture-modal h3 {
+.crop-editor-modal h3 {
   margin: 0;
   flex: none;
 }
@@ -130,67 +126,15 @@
   font-size: 13px;
 }
 
-.camera-preview-stage {
+.crop-rotation-controls {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #080808;
-}
-
-#camera-preview {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.camera-guide-frame {
-  position: absolute;
-  inset: 12% 8%;
-  border: 2px solid rgb(255 255 255 / 90%);
-  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 12%);
-  pointer-events: none;
-}
-
-.camera-guide-frame::before,
-.camera-guide-frame::after {
-  position: absolute;
-  content: "";
-  pointer-events: none;
-}
-
-.camera-guide-frame::before {
-  top: 50%;
-  right: 0;
-  left: 0;
-  border-top: 1px dashed rgb(255 255 255 / 75%);
-}
-
-.camera-guide-frame::after {
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-left: 1px dashed rgb(255 255 255 / 75%);
-}
-
-.camera-capture-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   flex: none;
 }
 
-.camera-capture-actions button {
-  min-height: 44px;
-}
-
-.camera-capture-modal .ocr-file-label {
-  margin-top: 0;
-  flex: none;
-}
-
-#camera-fallback-label[hidden] {
-  display: none;
+.crop-rotation-controls button {
+  min-width: 72px;
+  min-height: 40px;
 }
 
 #image-crop-image {
