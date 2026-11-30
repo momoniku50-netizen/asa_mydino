@@ -1,4 +1,6 @@
 const STORAGE_KEY = 'asa_dino_manager_data_v1';
+const BACKUP_FORMAT = 'asa-mydino-manager';
+const BACKUP_VERSION = 1;
 let dinoList = [], selectedSpecies = null, sortKey = 'importedAt', sortAsc = false;
 
 const dropZone = document.getElementById('drop-zone'), fileInput = document.getElementById('file-input');
@@ -22,6 +24,125 @@ function loadFromStorage() {
   ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView();
 }
 function saveToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(dinoList)); }
+
+function isFiniteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function validateBackupRecord(record) {
+  if (!record || typeof record !== 'object' || Array.isArray(record) ||
+    typeof record.id !== 'string' || !record.id ||
+    typeof record.name !== 'string' || typeof record.species !== 'string' ||
+    (record.genderCode !== 'F' && record.genderCode !== 'M') ||
+    typeof record.gender !== 'string' ||
+    !['level', 'hp', 'stamina', 'oxygen', 'food', 'weight', 'meleePct',
+      'mutMale', 'mutFemale', 'mutTotal', 'importedAt'].every(key => isFiniteNumber(record[key])) ||
+    !Array.isArray(record.colors) || record.colors.length > 6) {
+    return false;
+  }
+  if (record.fileName !== undefined && typeof record.fileName !== 'string') return false;
+  if (record.source !== undefined && typeof record.source !== 'string') return false;
+  return record.colors.every(color => color && typeof color === 'object' &&
+    !Array.isArray(color) &&
+    ['r', 'g', 'b', 'rawR', 'rawG', 'rawB', 'rawA'].every(key => isFiniteNumber(color[key])) &&
+    (color.id === undefined || (Number.isInteger(color.id) && color.id >= 0 && color.id <= 254)));
+}
+
+function exportDinoBackup() {
+  const backup = {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    dinos: dinoList
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `asa-mydino-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function importDinoBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let backup;
+    try {
+      backup = JSON.parse(reader.result);
+    } catch (error) {
+      alert(`JSONを読み込めませんでした: ${error.message}`);
+      return;
+    }
+    if (!backup || backup.format !== BACKUP_FORMAT || backup.version !== BACKUP_VERSION ||
+      !Array.isArray(backup.dinos) || !backup.dinos.every(validateBackupRecord)) {
+      alert('このバックアップ形式に対応していないか、データが不正です。');
+      return;
+    }
+
+    const mergedDinos = dinoList.slice();
+    let addedCount = 0;
+    let updatedCount = 0;
+    backup.dinos.forEach(record => {
+      const cleanRecord = {
+        id: record.id,
+        fileName: record.fileName || '',
+        source: record.source || '',
+        importedAt: record.importedAt,
+        name: record.name,
+        species: record.species,
+        genderCode: record.genderCode,
+        gender: record.gender,
+        level: record.level,
+        hp: record.hp,
+        stamina: record.stamina,
+        oxygen: record.oxygen,
+        food: record.food,
+        weight: record.weight,
+        meleePct: record.meleePct,
+        mutMale: record.mutMale,
+        mutFemale: record.mutFemale,
+        mutTotal: record.mutTotal,
+        colors: record.colors.map(color => ({
+          ...(color.id === undefined ? {} : { id: color.id }),
+          r: color.r,
+          g: color.g,
+          b: color.b,
+          rawR: color.rawR,
+          rawG: color.rawG,
+          rawB: color.rawB,
+          rawA: color.rawA
+        }))
+      };
+      const existingIndex = mergedDinos.findIndex(dino => dino.id === cleanRecord.id);
+      if (existingIndex < 0) {
+        mergedDinos.push(cleanRecord);
+        addedCount++;
+      } else {
+        mergedDinos[existingIndex] = cleanRecord;
+        updatedCount++;
+      }
+    });
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedDinos));
+    } catch (error) {
+      alert(`データを保存できませんでした: ${error.message}`);
+      return;
+    }
+    dinoList = mergedDinos;
+    ensureSelectedSpecies();
+    renderSpeciesTabs();
+    refreshCurrentView();
+    alert(`データを読み込みました。\n新規追加: ${addedCount}体\n更新: ${updatedCount}体`);
+  };
+  reader.onerror = () => {
+    alert('バックアップファイルを読み込めませんでした。');
+  };
+  reader.readAsText(file);
+}
 function ensureSelectedSpecies() {
   const speciesSet = new Set(dinoList.map(d => d.species));
   if (!speciesSet.size) selectedSpecies = null;
@@ -52,6 +173,15 @@ function handleFiles(fileList) {
 
 document.getElementById('open-traits-btn').addEventListener('click', openTraitsModal);
 document.getElementById('open-colors-btn').addEventListener('click', openColorsModal);
+document.getElementById('export-data-btn').addEventListener('click', exportDinoBackup);
+const importDataButton = document.getElementById('import-data-btn');
+const importDataInput = document.getElementById('import-data-input');
+importDataButton.addEventListener('click', () => importDataInput.click());
+importDataInput.addEventListener('change', () => {
+  const file = importDataInput.files[0];
+  if (file) importDinoBackup(file);
+  importDataInput.value = '';
+});
 const toggleHelpButton = document.getElementById('toggle-help-btn');
 if (toggleHelpButton) {
   toggleHelpButton.addEventListener('click', () => {

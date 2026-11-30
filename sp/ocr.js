@@ -901,16 +901,42 @@ async function recognizeNumericText(image, originalImage, croppedColorCanvas) {
 
 function prepareOcrImage(file, croppedImage = null) {
   const prepare = image => {
-    const scale = Math.min(8, Math.max(1, 2400 / image.width));
+    // スマホの超高画質画像を適切なサイズ（横幅最大1400px）に抑えてメモリ落ちとモアレを防ぐ
+    const targetWidth = 1400;
+    const scale = image.width > targetWidth
+      ? targetWidth / image.width
+      : Math.min(2, targetWidth / image.width);
+
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(image.width * scale);
     canvas.height = Math.round(image.height * scale);
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('画像を処理できませんでした。');
-    context.filter = 'grayscale(1) contrast(1.6)';
+
+    // context.filterを使わず普通に描画してからピクセル操作で白黒・コントラスト調整する
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imageData.data;
+    const contrast = 1.5; // コントラスト倍率
+    const intercept = 128 * (1 - contrast);
+
+    for (let i = 0; i < data.length; i += 4) {
+      // グレースケール化
+      let gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+      // コントラスト強調
+      gray = Math.min(255, Math.max(0, gray * contrast + intercept));
+      data[i] = gray;
+      data[i + 1] = gray;
+      data[i + 2] = gray;
+    }
+    context.putImageData(imageData, 0, 0);
+
     return { canvas, originalImage: image };
   };
+
   if (croppedImage) {
     try {
       return Promise.resolve(prepare(croppedImage));
@@ -936,6 +962,7 @@ function prepareOcrImage(file, croppedImage = null) {
     image.src = url;
   });
 }
+
 
 function parseDinoScreenshotText(text) {
   const normalizedText = text.normalize('NFKC');
