@@ -304,7 +304,7 @@ function isColorIdConsistentWithSwatch(image, slotIndex, slotWidth, colorId) {
   const rgb = getSwatchRgb(image, slotIndex, slotWidth);
   const distance = Math.hypot(...color.hex.slice(1).match(/.{2}/g)
     .map((value, index) => parseInt(value, 16) - rgb[index]));
-  return distance <= 25;
+  return distance <= 55;
 }
 
 function guessColorIdFromSwatch(image, slotIndex, slotWidth) {
@@ -317,7 +317,7 @@ function guessColorIdFromSwatch(image, slotIndex, slotWidth) {
         .map((value, index) => parseInt(value, 16) - rgb[index]))
     }))
     .sort((a, b) => a.distance - b.distance);
-  if (!closest[0] || closest[0].distance > 25 ||
+  if (!closest[0] || closest[0].distance > 55 ||
     closest[1].distance - closest[0].distance < 3.5) return '';
   return String(closest[0].id);
 }
@@ -374,6 +374,58 @@ async function recognizeColorCrop(worker, cropCanvas) {
         candidates.push({ text, confidence: result.data.confidence || 0 });
       }
     };
+
+    const edgeCanvas = document.createElement('canvas');
+    edgeCanvas.width = canvas.width;
+    edgeCanvas.height = canvas.height;
+    const edgeContext = edgeCanvas.getContext('2d');
+    edgeContext.drawImage(canvas, 0, 0);
+
+    const edgeImgData = edgeContext.getImageData(0, 0, edgeCanvas.width, edgeCanvas.height);
+    const src = edgeImgData.data;
+    const w = edgeCanvas.width;
+    const h = edgeCanvas.height;
+
+    // まずグレースケール配列を作る
+    const gray = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const p = i * 4;
+      gray[i] = src[p] * 0.299 + src[p + 1] * 0.587 + src[p + 2] * 0.114;
+    }
+
+    // 周囲（上下左右数ピクセル）の平均明るさと比較し、一定以上暗い場所（文字の黒縁）を黒にする
+    const radius = Math.max(3, Math.round(w * 0.04));
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        let count = 0;
+        for (let dy = -radius; dy <= radius; dy += 2) {
+          const ny = y + dy;
+          if (ny < 0 || ny >= h) continue;
+          for (let dx = -radius; dx <= radius; dx += 2) {
+            const nx = x + dx;
+            if (nx < 0 || nx >= w) continue;
+            sum += gray[ny * w + nx];
+            count++;
+          }
+        }
+        const localMean = sum / count;
+        const current = gray[y * w + x];
+        // 周囲の平均より 12 以上暗ければ文字の縁（黒）、そうでなければ背景（白）
+        const val = (localMean - current) > 12 ? 0 : 255;
+        const p = (y * w + x) * 4;
+        src[p] = val;
+        src[p + 1] = val;
+        src[p + 2] = val;
+      }
+    }
+    edgeContext.putImageData(edgeImgData, 0, 0);
+
+    // 抽出した黒縁画像で認識を試す
+    for (const pageSegMode of ['7', '8', '10']) {
+      await recognizeCandidate(edgeCanvas, pageSegMode);
+    }
+
     for (const threshold of [null, 170, 195, 220, 235, 245]) {
       let candidateCanvas = canvas;
       if (threshold !== null) {
