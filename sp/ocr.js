@@ -17,6 +17,7 @@ let ocrWorkerPromise = null;
 let cropperLibraryPromise = null;
 let cropperInstance = null;
 let previewUrl = null;
+let selectedOcrFile = null;
 let colorCropSourceUrl = null;
 let ocrImageCanvas = null;
 let colorCropCanvas = null;
@@ -1105,6 +1106,7 @@ function applyOcrValues() {
 function handleOcrImageSelection(selectedInput) {
   const file = selectedInput.files[0];
   (selectedInput === ocrImageInput ? ocrCameraInput : ocrImageInput).value = '';
+  selectedOcrFile = file || null;
   runOcrButton.disabled = !file;
   closeImageCropEditor();
   ocrImageCanvas = null;
@@ -1206,7 +1208,7 @@ clearColorCropButton.addEventListener('click', () => {
 });
 
 runOcrButton.addEventListener('click', async () => {
-  const file = ocrImageInput.files[0];
+  const file = selectedOcrFile;
   if (!file || !file.type.startsWith('image/')) {
     setOcrStatus('画像ファイルを選択してください。', true);
     return;
