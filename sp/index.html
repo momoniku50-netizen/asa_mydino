@@ -51,8 +51,39 @@
       <p>クライオポッドに収納した恐竜の情報画像を選択または撮影して「読み取り実行」をしてください。読み取り結果に誤りがある場合は修正して登録してください。</p>
       <div class="ocr-file-actions">
         <label class="ocr-file-label" for="ocr-image-input">写真を選択</label>
-        <label class="ocr-file-label" for="ocr-camera-input">カメラで撮影</label>
+        <div class="ocr-camera-action">
+          <label class="ocr-file-label" for="ocr-camera-input">カメラで撮影</label>
+          <button id="ocr-capture-help-btn" class="ocr-help-button" type="button" aria-label="撮影とトリミングの手順">？</button>
+        </div>
       </div>
+      <dialog id="ocr-capture-help" class="ocr-capture-help-dialog" aria-labelledby="ocr-capture-help-title">
+        <h3 id="ocr-capture-help-title">写真の撮影・トリミング手順</h3>
+        <ol class="ocr-capture-help-steps">
+          <li>
+            <strong>ステータスを含む写真を用意する</strong>
+            <figure>
+              <img src="images/photo-capture-example.png" alt="ステータスを表示したゲーム画面の撮影例">
+              <figcaption>クライオポッドの情報を表示し、ステータスが見える状態で撮影します。</figcaption>
+            </figure>
+          </li>
+          <li>
+            <strong>「画像全体をトリミング」でステータス部分を切り出す</strong>
+            <figure>
+              <img src="images/status-crop-example.png" alt="ステータス全体を切り出した例">
+              <figcaption>名前やレベル、各ステータスが入るように範囲を調整します。</figcaption>
+            </figure>
+          </li>
+          <li>
+            <strong>旧式解析ツールの場合：カラーID欄を切り出す</strong>
+            <figure>
+              <img src="images/color-id-crop-example.png" alt="カラーIDの行を切り出した例">
+              <figcaption>「カラーID欄を切り出す」で、6つのカラーIDが並ぶ行を選択します。</figcaption>
+            </figure>
+          </li>
+        </ol>
+        <p class="ocr-capture-help-note">画像の準備ができたら「読み取り実行」を押してください。</p>
+        <button id="close-ocr-capture-help-btn" type="button">閉じる</button>
+      </dialog>
       <input id="ocr-image-input" type="file" accept="image/*">
       <input id="ocr-camera-input" type="file" accept="image/*" capture="environment">
       <img id="ocr-image-preview" alt="選択したゲーム画面のプレビュー" hidden>
