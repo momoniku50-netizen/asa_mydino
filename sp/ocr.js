@@ -1655,11 +1655,33 @@ document.getElementById('ocr-method-help-btn').addEventListener('click', () => {
 document.getElementById('close-ocr-method-help-btn').addEventListener('click', () => {
   document.getElementById('ocr-method-help').close();
 });
-document.getElementById('ocr-capture-help-btn').addEventListener('click', () => {
-  document.getElementById('ocr-capture-help').showModal();
+const captureHelpDialog = document.getElementById('ocr-capture-help');
+const captureHelpButton = document.getElementById('ocr-capture-help-btn');
+function closeCaptureHelpDialog() {
+  if (captureHelpDialog.classList.contains('is-fallback-open')) {
+    captureHelpDialog.classList.remove('is-fallback-open');
+    captureHelpDialog.removeAttribute('open');
+    captureHelpButton.focus();
+  } else if (typeof captureHelpDialog.close === 'function') {
+    captureHelpDialog.close();
+  }
+}
+
+captureHelpButton.addEventListener('click', () => {
+  if (typeof captureHelpDialog.showModal === 'function') {
+    captureHelpDialog.showModal();
+  } else {
+    captureHelpDialog.classList.add('is-fallback-open');
+    captureHelpDialog.setAttribute('open', '');
+    document.getElementById('close-ocr-capture-help-btn').focus();
+  }
 });
-document.getElementById('close-ocr-capture-help-btn').addEventListener('click', () => {
-  document.getElementById('ocr-capture-help').close();
+document.getElementById('close-ocr-capture-help-btn').addEventListener('click', closeCaptureHelpDialog);
+captureHelpDialog.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && captureHelpDialog.classList.contains('is-fallback-open')) {
+    event.preventDefault();
+    closeCaptureHelpDialog();
+  }
 });
 
 try {

@@ -96,6 +96,22 @@
   font-size: 13px;
 }
 
+.ocr-instruction-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.ocr-instruction-row p {
+  flex: 1;
+  margin: 0;
+}
+
+.ocr-instruction-row .ocr-help-button {
+  width: 44px;
+  height: 44px;
+}
+
 .ocr-file-label, #run-ocr-btn, .ocr-submit {
   display: block;
   width: 100%;
@@ -156,6 +172,16 @@
 .ocr-capture-help-dialog[open] {
   display: grid;
   gap: 12px;
+}
+
+.ocr-capture-help-dialog.is-fallback-open {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1000;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 75%);
 }
 
 .ocr-capture-help-dialog::backdrop {

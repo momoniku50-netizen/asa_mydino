@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASA 恐竜管理ツール</title>
 <link rel="stylesheet" href="../shared/style.css">
-<link rel="stylesheet" href="ocr.css">
+<link rel="stylesheet" href="ocr.css?v=1.0.1">
 </head>
 <body>
 
@@ -46,17 +46,19 @@
       <div id="gemini-api-key-field" hidden>
         <label for="gemini-api-key">Gemini APIキー</label>
         <input id="gemini-api-key" type="password" autocomplete="off" spellcheck="false">
-        <p class="ocr-api-key-notice">Geminiの解析に成功すると、APIキーを暗号化せずこのブラウザーのLocalStorageに保存し、次回このページを開いたときに復元します。共有端末ではご注意ください。キーはブラウザーからGoogleへ直接送信されます。Google Cloud ConsoleでAPIキーの利用制限を設定することをおすすめします。</p>
+        <p class="ocr-api-key-notice">Geminiを使用したい場合、APIキーを入力してください。</p>
       </div>
-      <p>クライオポッドに収納した恐竜の情報画像を選択または撮影して「読み取り実行」をしてください。読み取り結果に誤りがある場合は修正して登録してください。</p>
+      <div class="ocr-instruction-row">
+        <p>クライオポッドに収納した恐竜の情報画像を選択または撮影して「読み取り実行」をしてください。</p>
+        <button id="ocr-capture-help-btn" class="ocr-help-button" type="button" aria-label="撮影とトリミングの手順">？</button>
+      </div>
       <div class="ocr-file-actions">
         <label class="ocr-file-label" for="ocr-image-input">写真を選択</label>
         <div class="ocr-camera-action">
           <label class="ocr-file-label" for="ocr-camera-input">カメラで撮影</label>
-          <button id="ocr-capture-help-btn" class="ocr-help-button" type="button" aria-label="撮影とトリミングの手順">？</button>
         </div>
       </div>
-      <dialog id="ocr-capture-help" class="ocr-capture-help-dialog" aria-labelledby="ocr-capture-help-title">
+      <dialog id="ocr-capture-help" class="ocr-capture-help-dialog" role="dialog" aria-modal="true" aria-labelledby="ocr-capture-help-title">
         <h3 id="ocr-capture-help-title">写真の撮影・トリミング手順</h3>
         <ol class="ocr-capture-help-steps">
           <li>
@@ -246,7 +248,7 @@
 <div id="color-matrix-wrap" style="display:none;"></div>
 </div>
 
-<script src="../shared/version.js"></script>
+<script src="../shared/version.js?v=1.0.1"></script>
 <script src="../shared/colors.js"></script>
 <script src="../shared/colors_ext1.js"></script>
 <script src="../shared/colors_ext2.js"></script>
@@ -259,6 +261,6 @@
 <script src="../shared/regions-master.js"></script>
 <script src="../shared/table.js"></script>
 <script src="../shared/app.js"></script>
-<script src="ocr.js"></script>
+<script src="ocr.js?v=1.0.1"></script>
 </body>
 </html>
