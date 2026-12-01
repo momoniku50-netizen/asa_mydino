@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASA 恐竜ブリーディング・ステータス管理ツール</title>
+<title>ASA 恐竜管理ツール</title>
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="ocr.css">
 </head>
 <body>
 
 <div class="header-row">
-  <h2>ASA 恐竜ブリーディング・ステータス管理ツール</h2>
+  <h2>ASA 恐竜管理ツール</h2>
   <div style="display:flex; gap:8px;">
     <button id="open-traits-btn" class="btn-green">🧬 遺伝子特質一覧</button>
     <button id="open-colors-btn" class="btn-orange">🎨 カラーコード一覧</button>
@@ -130,11 +130,31 @@
   <div class="species-row">
     <div class="species-tabs" id="species-tabs"></div>
     <div style="display:flex; gap:8px; margin-left:auto;">
-      <button id="delete-species-btn" class="btn-danger">この種類の恐竜をすべて削除</button>
-      <button id="delete-all-btn" class="btn-danger">全データを完全削除</button>
+      <button id="refresh-species-btn" class="btn-green" type="button">種類の最新化</button>
+      <button id="delete-data-btn" class="btn-danger" type="button">データ削除</button>
     </div>
   </div>
 </div>
+
+<dialog id="refresh-species-dialog" class="refresh-species-dialog" aria-labelledby="refresh-species-title">
+  <h3 id="refresh-species-title">種類の最新化</h3>
+  <p id="refresh-species-message"></p>
+  <p id="refresh-species-error" class="refresh-species-error" role="status" aria-live="polite"></p>
+  <div class="refresh-species-actions">
+    <button id="confirm-species-refresh-btn" class="btn-green" type="button">OK</button>
+    <button id="cancel-species-refresh-btn" type="button">キャンセル</button>
+  </div>
+</dialog>
+
+<dialog id="delete-data-dialog" class="delete-data-dialog" aria-labelledby="delete-data-title">
+  <h3 id="delete-data-title">データ削除</h3>
+  <p>削除するデータを選択してください。<br><span id="delete-data-target-species"></span></p>
+  <div class="delete-data-options">
+    <button id="delete-selected-species-btn" class="btn-danger" type="button">選択している種類の恐竜をすべて削除</button>
+    <button id="delete-all-data-btn" class="btn-danger" type="button">全データを削除</button>
+    <button id="cancel-delete-data-btn" type="button">キャンセル</button>
+  </div>
+</dialog>
 
 <div class="filter-panel">
   <div class="filter-title" style="margin-bottom:0;">
@@ -197,6 +217,7 @@
 <script src="../shared/color_matrix.js"></script>
 <script src="../shared/traits.js"></script>
 <script src="../shared/traits_ui.js"></script>
+<script src="../shared/creature_names.js"></script>
 <script src="../shared/parser.js"></script>
 <script src="../shared/regions-master.js"></script>
 <script src="../shared/table.js"></script>
