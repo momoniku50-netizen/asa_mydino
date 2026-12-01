@@ -2,6 +2,7 @@
 
 ARK: Survival Ascended (ASA) からエクスポートした `.ini` ファイルをブラウザ上で一括管理・比較・ブリーディング計算できるローカルWebツール。
 PC版とスマートフォン版で共通のCSS・JavaScriptを`shared/`にまとめている。
+アプリのバージョンは`shared/version.js`で管理し、両方の画面のタイトル横に表示する。更新時は`APP_VERSION`を変更する。
 
 ---
 
@@ -15,6 +16,7 @@ PC版とスマートフォン版で共通のCSS・JavaScriptを`shared/`にま�
  │   ├── ocr.css       # OCR登録フォームのスマートフォン向けスタイル
  │   └── ocr.js        # 写真OCR・内容確認・恐竜データ登録
  ├── shared/           # PC版・スマートフォン版で共有するCSS・JavaScript
+ │   ├── version.js        # 両画面に表示するアプリバージョン
  │   ├── regions-master.js # クライオポッド画像の種別ごとの有効カラーリージョン
  │   ├── style.css         # ダークテーマUI・ボタン・カラーマス・マトリクス表など
  │   ├── colors.js         # 基本カラー辞書・Linear値による比較・未使用判定
