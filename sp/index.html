@@ -39,6 +39,8 @@
         <h3 id="ocr-method-help-title">解析方法について</h3>
         <p><strong>上限なし旧式解析ツール</strong>は、Google AI Studioへの登録やAPIキーが不要で、回数制限なく使えます。ただし、写真の傾きや画質によって読み取り精度が低くなることがあります。</p>
         <p><strong>上限ありGemini</strong>は、Google AI Studioでの登録とAPIキーが必要です。利用回数や無料枠には上限がありますが、画像の内容を理解して読み取るため、旧式解析ツールより高い精度が期待できます。どちらの方法でも、結果は登録前に確認してください。</p>
+        <p><strong>APIキーの取得方法:</strong> Googleアカウントで<a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI StudioのAPIキー管理ページ</a>にログインし、「APIキーを作成」を選びます。必要に応じてプロジェクトを選択または作成し、発行されたキーをコピーしてください。解析方法でGeminiを選ぶと表示される「Gemini APIキー」欄に貼り付けて使います。</p>
+        <p>APIキーはパスワードと同様に扱い、他人と共有しないでください。Gemini解析に成功すると、このブラウザーにキーが暗号化されず保存されます。</p>
         <button id="close-ocr-method-help-btn" type="button">閉じる</button>
       </dialog>
       <div id="gemini-api-key-field" hidden>
