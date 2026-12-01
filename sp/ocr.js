@@ -1733,13 +1733,15 @@ ocrForm.addEventListener('submit', event => {
 
   const maleMutations = Number(values.mutMale);
   const femaleMutations = Number(values.mutFemale);
+  const species = values.species.trim();
   const dino = {
     id: `ocr_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
     fileName: 'スマートフォンOCR',
     source: 'ocr',
     importedAt: Date.now(),
     name: values.name.trim(),
-    species: values.species.trim(),
+    species,
+    entityId: getCreatureEntityIdByName(species),
     genderCode: values.gender,
     gender: values.gender === 'F' ? 'メス ♀' : 'オス ♂',
     level: Number(values.level),

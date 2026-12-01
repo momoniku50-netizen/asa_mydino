@@ -65,8 +65,11 @@ function parseIni(text, fileName = '') {
 
   const mutM = parseInt(info.RandomMutationsMale || 0, 10);
   const mutF = parseInt(info.RandomMutationsFemale || 0, 10);
+  const dinoClass = info.DinoClass || '';
+  const entityId = dinoClass.slice(Math.max(dinoClass.lastIndexOf('.'), dinoClass.lastIndexOf('/')) + 1);
+  const species = CREATURE_NAMES_BY_ENTITY_ID.get(entityId) || info.DinoNameTag || '不明';
   return {
-    id: `${info.DinoID1}_${info.DinoID2}`, fileName, importedAt: Date.now(), name: info.TamedName || '(名前なし)', species: info.DinoNameTag || '不明',
+    id: `${info.DinoID1}_${info.DinoID2}`, fileName, importedAt: Date.now(), name: info.TamedName || '(名前なし)', species, entityId: entityId || null,
     genderCode: info.bIsFemale === 'True' ? 'F' : 'M', gender: info.bIsFemale === 'True' ? 'メス ♀' : 'オス ♂',
     level: parseInt(info.CharacterLevel || 0, 10), hp, stamina, oxygen, food, weight, meleePct,
     mutMale: mutM, mutFemale: mutF, mutTotal: mutM + mutF, colors: colorList

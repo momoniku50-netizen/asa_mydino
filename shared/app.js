@@ -42,6 +42,7 @@ function validateBackupRecord(record) {
   }
   if (record.fileName !== undefined && typeof record.fileName !== 'string') return false;
   if (record.source !== undefined && typeof record.source !== 'string') return false;
+  if (record.entityId !== undefined && record.entityId !== null && typeof record.entityId !== 'string') return false;
   return record.colors.every(color => color && typeof color === 'object' &&
     !Array.isArray(color) &&
     ['r', 'g', 'b', 'rawR', 'rawG', 'rawB', 'rawA'].every(key => isFiniteNumber(color[key])) &&
@@ -49,17 +50,24 @@ function validateBackupRecord(record) {
 }
 
 function exportDinoBackup() {
+  const exportDate = new Date();
+  const exportedAt = exportDate.toISOString();
+  const timestamp = new Date(exportDate.getTime() + 9 * 60 * 60 * 1000)
+    .toISOString().slice(0, 16).replace(/[T:]/g, '-');
   const backup = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
-    exportedAt: new Date().toISOString(),
-    dinos: dinoList
+    exportedAt,
+    dinos: dinoList.map(dino => ({
+      ...dino,
+      entityId: typeof dino.entityId === 'string' ? dino.entityId : null
+    }))
   };
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `asa-mydino-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `asa-mydino-backup-${timestamp}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -93,6 +101,7 @@ function importDinoBackup(file) {
         importedAt: record.importedAt,
         name: record.name,
         species: record.species,
+        entityId: typeof record.entityId === 'string' ? record.entityId : null,
         genderCode: record.genderCode,
         gender: record.gender,
         level: record.level,
@@ -318,6 +327,9 @@ function saveEditedDino(event) {
     ...current,
     name,
     species,
+    entityId: species === current.species && current.entityId
+      ? current.entityId
+      : getCreatureEntityIdByName(species),
     genderCode: values.gender,
     gender: values.gender === 'F' ? 'メス ♀' : 'オス ♂',
     level: Number(values.level),
@@ -372,11 +384,132 @@ window.editDino = id => {
   dinoEditDialog.showModal();
 };
 
-document.getElementById('delete-species-btn').addEventListener('click', () => {
-  if (selectedSpecies && confirm(`「${selectedSpecies}」のデータをすべて削除しますか？`)) { dinoList = dinoList.filter(d => d.species !== selectedSpecies); saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView(); }
+const deleteDataDialog = document.getElementById('delete-data-dialog');
+const deleteSpeciesAction = document.getElementById('delete-selected-species-btn');
+const deleteAllAction = document.getElementById('delete-all-data-btn');
+const refreshSpeciesDialog = document.getElementById('refresh-species-dialog');
+const refreshSpeciesMessage = document.getElementById('refresh-species-message');
+const refreshSpeciesError = document.getElementById('refresh-species-error');
+const confirmSpeciesRefreshButton = document.getElementById('confirm-species-refresh-btn');
+let pendingSpeciesRefresh = null;
+function getSpeciesRefreshPlan(species) {
+  const records = dinoList.filter(dino => dino.species === species);
+  const updates = [];
+  let skippedCount = 0;
+  let unchangedCount = 0;
+  records.forEach(dino => {
+    const target = typeof dino.entityId === 'string'
+      ? CREATURE_NAMES_BY_ENTITY_ID.get(dino.entityId)
+      : null;
+    if (typeof target !== 'string' || !target) {
+      skippedCount++;
+    } else if (target === dino.species) {
+      unchangedCount++;
+    } else {
+      updates.push({ id: dino.id, target });
+    }
+  });
+  return { recordCount: records.length, updates, skippedCount, unchangedCount };
+}
+document.getElementById('refresh-species-btn').addEventListener('click', () => {
+  const plan = getSpeciesRefreshPlan(selectedSpecies);
+  pendingSpeciesRefresh = null;
+  refreshSpeciesError.textContent = '';
+  confirmSpeciesRefreshButton.disabled = true;
+
+  if (!selectedSpecies || plan.recordCount === 0) {
+    refreshSpeciesMessage.textContent = '更新する種類が選択されていません。';
+  } else if (plan.updates.length === 0 && plan.skippedCount === plan.recordCount) {
+    refreshSpeciesMessage.textContent =
+      `「${selectedSpecies}」にはEntity IDがないか、対応するNameがないため更新できません（${plan.recordCount}体）。`;
+  } else if (plan.updates.length === 0) {
+    const unchangedMessage = plan.unchangedCount
+      ? `Entity IDに対応するNameと一致している${plan.unchangedCount}体`
+      : '';
+    const skippedMessage = plan.skippedCount
+      ? `Entity IDがない、または対応するNameがない${plan.skippedCount}体`
+      : '';
+    refreshSpeciesMessage.textContent =
+      `更新対象はありません。${[unchangedMessage, skippedMessage].filter(Boolean).join('、')}。`;
+  } else {
+    const targetSpecies = [...new Set(plan.updates.map(update => update.target))];
+    const skippedMessage = plan.skippedCount
+      ? ` Entity IDがない、または対応するNameがない${plan.skippedCount}体は変更しません。`
+      : '';
+    const unchangedMessage = plan.unchangedCount
+      ? ` すでに最新の${plan.unchangedCount}体は変更しません。`
+      : '';
+    refreshSpeciesMessage.textContent =
+      `選択中の種類「${selectedSpecies}」の${plan.updates.length}体をEntity IDに対応するName（${targetSpecies.join('、')}）へ更新します。${skippedMessage}${unchangedMessage}`;
+    pendingSpeciesRefresh = { source: selectedSpecies };
+    confirmSpeciesRefreshButton.disabled = false;
+  }
+  refreshSpeciesDialog.showModal();
 });
-document.getElementById('delete-all-btn').addEventListener('click', () => {
-  if (dinoList.length && confirm('保存されているすべての恐竜データを完全に削除しますか？')) { dinoList = []; saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView(); }
+document.getElementById('cancel-species-refresh-btn').addEventListener('click', () => {
+  pendingSpeciesRefresh = null;
+  refreshSpeciesDialog.close();
+});
+confirmSpeciesRefreshButton.addEventListener('click', () => {
+  if (!pendingSpeciesRefresh) return;
+  const { source } = pendingSpeciesRefresh;
+  const plan = getSpeciesRefreshPlan(source);
+  if (selectedSpecies !== source || plan.recordCount === 0 || plan.updates.length === 0) {
+    refreshSpeciesMessage.textContent = '選択中の種類が変わったため、更新できません。';
+    pendingSpeciesRefresh = null;
+    confirmSpeciesRefreshButton.disabled = true;
+    return;
+  }
+  const targetsById = new Map(plan.updates.map(update => [update.id, update.target]));
+  const updatedDinoList = dinoList.map(dino =>
+    dino.species === source && targetsById.has(dino.id)
+      ? { ...dino, species: targetsById.get(dino.id) }
+      : dino
+  );
+  try {
+    saveToStorage(updatedDinoList);
+  } catch (error) {
+    refreshSpeciesError.textContent = `種類を保存できませんでした: ${error.message}`;
+    return;
+  }
+  dinoList = updatedDinoList;
+  selectedSpecies = updatedDinoList.some(dino => dino.species === source)
+    ? source
+    : plan.updates[0].target;
+  ensureSelectedSpecies();
+  renderSpeciesTabs();
+  refreshCurrentView();
+  pendingSpeciesRefresh = null;
+  refreshSpeciesDialog.close();
+});
+document.getElementById('delete-data-btn').addEventListener('click', () => {
+  const speciesCount = dinoList.filter(dino => dino.species === selectedSpecies).length;
+  document.getElementById('delete-data-target-species').textContent =
+    selectedSpecies ? `選択中の種類: ${selectedSpecies}（${speciesCount}体）` : '選択中の種類はありません。';
+  deleteSpeciesAction.disabled = speciesCount === 0;
+  deleteAllAction.disabled = dinoList.length === 0;
+  deleteDataDialog.showModal();
+});
+document.getElementById('cancel-delete-data-btn').addEventListener('click', () => {
+  deleteDataDialog.close();
+});
+deleteSpeciesAction.addEventListener('click', () => {
+  if (!selectedSpecies || !dinoList.some(dino => dino.species === selectedSpecies)) return;
+  dinoList = dinoList.filter(dino => dino.species !== selectedSpecies);
+  saveToStorage();
+  ensureSelectedSpecies();
+  renderSpeciesTabs();
+  refreshCurrentView();
+  deleteDataDialog.close();
+});
+deleteAllAction.addEventListener('click', () => {
+  if (!dinoList.length) return;
+  dinoList = [];
+  saveToStorage();
+  ensureSelectedSpecies();
+  renderSpeciesTabs();
+  refreshCurrentView();
+  deleteDataDialog.close();
 });
 document.getElementById('f-color-id').addEventListener('input', () => { document.getElementById('f-cid-min').value = ''; document.getElementById('f-cid-max').value = ''; });
 ['f-cid-min','f-cid-max'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('f-color-id').value = ''; }));
