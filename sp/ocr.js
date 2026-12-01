@@ -1655,6 +1655,12 @@ document.getElementById('ocr-method-help-btn').addEventListener('click', () => {
 document.getElementById('close-ocr-method-help-btn').addEventListener('click', () => {
   document.getElementById('ocr-method-help').close();
 });
+document.getElementById('ocr-capture-help-btn').addEventListener('click', () => {
+  document.getElementById('ocr-capture-help').showModal();
+});
+document.getElementById('close-ocr-capture-help-btn').addEventListener('click', () => {
+  document.getElementById('ocr-capture-help').close();
+});
 
 try {
   geminiApiKeyInput.value = localStorage.getItem(GEMINI_API_KEY_STORAGE_KEY) || '';

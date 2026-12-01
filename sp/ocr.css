@@ -116,12 +116,88 @@
   margin-top: 0;
 }
 
+.ocr-camera-action {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.ocr-camera-action .ocr-file-label {
+  flex: 1;
+}
+
+.ocr-camera-action .ocr-help-button {
+  width: 44px;
+  height: 44px;
+}
+
 .ocr-file-label {
   box-sizing: border-box;
   border: 1px solid #4caf50;
   border-radius: 4px;
   background: #25282a;
   cursor: pointer;
+}
+
+.ocr-capture-help-dialog {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 560px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 18px;
+  overflow-y: auto;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #1c1f20;
+  color: #eee;
+}
+
+.ocr-capture-help-dialog[open] {
+  display: grid;
+  gap: 12px;
+}
+
+.ocr-capture-help-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.ocr-capture-help-dialog h3,
+.ocr-capture-help-dialog p {
+  margin: 0;
+}
+
+.ocr-capture-help-steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.ocr-capture-help-steps li > strong {
+  display: block;
+}
+
+.ocr-capture-help-steps figure {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.ocr-capture-help-steps img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.ocr-capture-help-steps figcaption,
+.ocr-capture-help-note {
+  color: #bbb;
+  font-size: 13px;
+}
+
+.ocr-capture-help-note {
+  font-weight: bold;
 }
 
 #ocr-image-input,
