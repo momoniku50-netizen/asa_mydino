@@ -1,10 +1,10 @@
-const CACHE_NAME = 'asa-sp-shell-v1.0.1';
+const CACHE_NAME = 'asa-sp-shell-v1.1.0';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './ocr.css?v=1.0.1',
-  './ocr.js?v=1.0.1',
+  './ocr.css?v=1.1.0',
+  './ocr.js?v=1.1.0',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -12,7 +12,7 @@ const APP_SHELL = [
   './images/status-crop-example.png',
   './images/color-id-crop-example.png',
   '../shared/style.css',
-  '../shared/version.js?v=1.0.1',
+  '../shared/version.js?v=1.1.0',
   '../shared/colors.js',
   '../shared/colors_ext1.js',
   '../shared/colors_ext2.js',
@@ -21,6 +21,8 @@ const APP_SHELL = [
   '../shared/traits.js',
   '../shared/traits_ui.js',
   '../shared/creature_names.js',
+  '../shared/creature_breeding.js',
+  '../shared/maturity.js',
   '../shared/parser.js',
   '../shared/regions-master.js',
   '../shared/table.js',

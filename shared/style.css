@@ -110,6 +110,107 @@ td.text-center { text-align: center; }
 .delete-data-options { display: flex; flex-direction: column; gap: 8px; }
 .delete-data-options button { min-height: 40px; }
 .delete-data-options button:disabled { opacity: 0.45; cursor: not-allowed; }
+.growth-calendar-dialog, .maturity-dialog {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 460px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid #4caf50;
+  border-radius: 10px;
+  background: #1c1f20;
+  color: #e8e6e3;
+}
+.growth-calendar-dialog::backdrop, .maturity-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+.growth-calendar-dialog h3, .maturity-dialog h3 { margin: 0 0 12px; color: #81c784; }
+.growth-calendar-navigation { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.growth-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.growth-calendar-weekday { padding: 4px 0; color: #aaa; text-align: center; font-size: 12px; }
+.growth-calendar-blank { min-height: 42px; }
+.growth-calendar-day { min-height: 42px; padding: 3px; }
+.growth-calendar-day small { display: block; color: #a5d6a7; font-size: 9px; }
+.growth-calendar-day.has-multiplier { border-color: #4caf50; }
+.growth-calendar-day.selected { background: #2e7d32; border-color: #81c784; }
+.growth-calendar-editor { display: grid; gap: 10px; margin-top: 14px; }
+.growth-calendar-editor label, .maturity-update-form label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.growth-calendar-editor input, .maturity-update-form input:not([type="range"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: #141617;
+  color: #fff;
+  color-scheme: dark;
+  font: inherit;
+}
+.growth-calendar-editor input[type="date"] { width: 160px; }
+.growth-calendar-editor input[type="number"] { width: 88px; text-align: right; }
+.growth-calendar-editor p, .maturity-dialog p { margin: 0; color: #ccc; font-size: 13px; }
+.growth-calendar-error, .maturity-error { min-height: 1.4em; color: #ff8a80 !important; }
+.growth-calendar-actions, .maturity-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.maturity-estimate-summary {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #4caf50;
+  border-radius: 7px;
+  background: #1d2b23;
+}
+.maturity-estimate-summary [data-maturity-source] { color: #e8e6e3; font-size: 15px; font-weight: bold; }
+.maturity-estimate-summary [data-maturity-current] { color: #a5d6a7; font-size: 17px; font-weight: bold; }
+.maturity-estimate-summary [data-maturity-estimate] {
+  padding: 10px;
+  border-left: 4px solid #81c784;
+  border-radius: 3px;
+  background: #263c2a;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+.maturity-dialog .maturity-note { color: #aaa; font-size: 12px; }
+.maturity-reference {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px;
+  border: 1px solid #3a3e41;
+  border-radius: 6px;
+  background: #202325;
+}
+.maturity-reference h4 { margin: 0; color: #bbb; font-size: 13px; }
+.maturity-reference > p { color: #999; font-size: 11px; }
+.maturity-stage-table { width: 100%; table-layout: fixed; font-size: 12px; }
+.maturity-stage-table th, .maturity-stage-table td { padding: 7px 5px; text-align: center; }
+.maturity-stage-table th { cursor: default; color: #bbb; }
+.maturity-stage-table td:first-child { text-align: left; }
+.maturity-stage-table td:last-child { white-space: nowrap; }
+.maturity-stage-table tbody tr:last-child { font-weight: bold; }
+.maturity-update-details { margin-top: 14px; border-top: 1px solid #383c3f; padding-top: 10px; }
+.maturity-update-details > summary { cursor: pointer; color: #aaa; font-size: 13px; }
+.maturity-update-details[open] > summary { margin-bottom: 12px; color: #81c784; }
+.maturity-update-form { display: grid; gap: 10px; }
+.maturity-update-form h4 { margin: 0; color: #81c784; }
+.maturity-update-form input[name="babyAgePercent"] { width: 100px; text-align: right; }
+.maturity-update-form input[type="range"] { width: 100%; accent-color: #4caf50; }
+.maturity-status-button {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-color: #4caf50;
+  border-radius: 12px;
+  background: #203326;
+  color: #a5d6a7;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.maturity-status-button:hover { background: #2e7d32; }
+.header-row > div:last-child { flex-wrap: wrap; }
+.header-row > div:last-child button { min-height: 34px; }
 .matrix-grid { display: grid; gap: 10px; align-items: start; }
 .matrix-table th { background: #1565c0; color: #fff; padding: 4px 2px; font-size: 11px; cursor: default; }
 .matrix-table th.matrix-unused-th { background: #2a2d2f; color: #666; }

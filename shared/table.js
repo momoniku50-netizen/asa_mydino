@@ -45,6 +45,10 @@ function renderTable() {
   tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="13" class="empty-msg">絞り込み条件に一致する個体がいません</td></tr>';
 
   filtered.forEach(d => {
+    const maturity = getMaturityEstimate(d);
+    const maturityButtonHtml = maturity && maturity.currentAge < 1
+      ? `<button class="maturity-status-button" type="button" aria-label="${escapeHtml(d.name)}の成熟度 ${(maturity.currentAge * 100).toFixed(0)}パーセントを表示">🐣 ${(maturity.currentAge * 100).toFixed(0)}%</button>`
+      : '';
     const colorHtml = d.colors.map((c, idx) => {
       const arkCol = getArkColorInfo(c);
       if (arkCol.none) return `<span class="color-box color-none" title="部位${idx}: カラー無し (未使用領域)">-</span>`;
@@ -55,7 +59,7 @@ function renderTable() {
       ? ''
       : `<button class="btn-copy-ini" style="padding:3px 6px; margin-right:4px;">${d.source === 'ocr' ? '📷 OCR' : '📋 ini名'}</button>`;
     tr.innerHTML = `
-      <td class="text-left">${escapeHtml(d.name)}</td><td class="text-center">${d.gender}</td><td>${d.level}</td>
+      <td class="text-left"><span class="dino-name">${escapeHtml(d.name)}</span>${maturityButtonHtml}</td><td class="text-center">${d.gender}</td><td>${d.level}</td>
       <td class="${d.hp === maxStats.hp && d.hp > 0 ? 'best-stat' : ''}">${d.hp.toFixed(1)}</td>
       <td class="${d.stamina === maxStats.stamina && d.stamina > 0 ? 'best-stat' : ''}">${d.stamina.toFixed(1)}</td>
       <td class="${d.oxygen === maxStats.oxygen && d.oxygen > 0 ? 'best-stat' : ''}">${d.oxygen.toFixed(1)}</td>
@@ -69,6 +73,11 @@ function renderTable() {
     if (copyButton) {
       copyButton.title = d.fileName || '未記録';
       copyButton.addEventListener('click', () => copyIniName(d.id));
+    }
+    const maturityButton = tr.querySelector('.maturity-status-button');
+    if (maturityButton) {
+      maturityButton.title = 'クリックして成体になる予測を表示・成熟度を更新';
+      maturityButton.addEventListener('click', () => openMaturityDialog(d.id));
     }
     tr.querySelector('.btn-edit-row').addEventListener('click', () => editDino(d.id));
     tr.querySelector('.btn-del-row').addEventListener('click', () => deleteDino(d.id));

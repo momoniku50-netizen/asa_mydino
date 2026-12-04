@@ -43,6 +43,10 @@ function validateBackupRecord(record) {
   if (record.fileName !== undefined && typeof record.fileName !== 'string') return false;
   if (record.source !== undefined && typeof record.source !== 'string') return false;
   if (record.entityId !== undefined && record.entityId !== null && typeof record.entityId !== 'string') return false;
+  if (record.babyAge !== undefined &&
+    (!isFiniteNumber(record.babyAge) || record.babyAge < 0 || record.babyAge > 1)) return false;
+  if (record.babyAgeAsOf !== undefined &&
+    (!isFiniteNumber(record.babyAgeAsOf) || record.babyAge === undefined)) return false;
   return record.colors.every(color => color && typeof color === 'object' &&
     !Array.isArray(color) &&
     ['r', 'g', 'b', 'rawR', 'rawG', 'rawB', 'rawA'].every(key => isFiniteNumber(color[key])) &&
@@ -114,6 +118,12 @@ function importDinoBackup(file) {
         mutMale: record.mutMale,
         mutFemale: record.mutFemale,
         mutTotal: record.mutTotal,
+        ...(record.babyAge === undefined
+          ? {}
+          : {
+            babyAge: record.babyAge,
+            babyAgeAsOf: record.babyAgeAsOf ?? record.importedAt
+          }),
         colors: record.colors.map(color => ({
           ...(color.id === undefined ? {} : { id: color.id }),
           r: color.r,

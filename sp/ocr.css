@@ -404,6 +404,11 @@
   font: inherit;
 }
 
+.ocr-fields .ocr-maturity-field { grid-column: 1 / -1; }
+.ocr-maturity-inputs { display: flex; align-items: center; gap: 12px; }
+.ocr-maturity-inputs input[type="number"] { flex: 0 0 100px; text-align: right; }
+.ocr-maturity-inputs input[type="range"] { flex: 1; min-width: 0; padding: 0; accent-color: #4caf50; }
+
 .ocr-submit {
   margin-top: 16px;
 }

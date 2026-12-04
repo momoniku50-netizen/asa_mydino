@@ -68,8 +68,13 @@ function parseIni(text, fileName = '') {
   const dinoClass = info.DinoClass || '';
   const entityId = dinoClass.slice(Math.max(dinoClass.lastIndexOf('.'), dinoClass.lastIndexOf('/')) + 1);
   const species = CREATURE_NAMES_BY_ENTITY_ID.get(entityId) || info.DinoNameTag || '不明';
+  const importedAt = Date.now();
+  const babyAge = Number.parseFloat(info.BabyAge);
   return {
-    id: `${info.DinoID1}_${info.DinoID2}`, fileName, importedAt: Date.now(), name: info.TamedName || '(名前なし)', species, entityId: entityId || null,
+    id: `${info.DinoID1}_${info.DinoID2}`, fileName, importedAt, name: info.TamedName || '(名前なし)', species, entityId: entityId || null,
+    ...(Number.isFinite(babyAge) && babyAge >= 0 && babyAge <= 1
+      ? { babyAge, babyAgeAsOf: importedAt }
+      : {}),
     genderCode: info.bIsFemale === 'True' ? 'F' : 'M', gender: info.bIsFemale === 'True' ? 'メス ♀' : 'オス ♂',
     level: parseInt(info.CharacterLevel || 0, 10), hp, stamina, oxygen, food, weight, meleePct,
     mutMale: mutM, mutFemale: mutF, mutTotal: mutM + mutF, colors: colorList
