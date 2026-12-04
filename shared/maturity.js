@@ -197,7 +197,10 @@ function ensureGrowthCalendarDialog() {
   growthCalendarDialog.className = 'growth-calendar-dialog';
   growthCalendarDialog.setAttribute('aria-labelledby', 'growth-calendar-title');
   growthCalendarDialog.innerHTML = `
-    <h3 id="growth-calendar-title">成長倍率設定</h3>
+    <div class="dialog-header">
+      <h3 id="growth-calendar-title">成長倍率設定</h3>
+      <button type="button" data-calendar-close>✕ 閉じる</button>
+    </div>
     <div class="growth-calendar-navigation">
       <button type="button" data-calendar-month="-1" aria-label="前の月">◀</button>
       <strong data-calendar-month-label></strong>
@@ -212,7 +215,6 @@ function ensureGrowthCalendarDialog() {
       <div class="growth-calendar-actions">
         <button type="button" data-calendar-reset>標準倍率に戻す</button>
         <button type="button" class="btn-green" data-calendar-save>この日の倍率を保存</button>
-        <button type="button" data-calendar-close>閉じる</button>
       </div>
     </div>`;
   document.body.appendChild(growthCalendarDialog);
@@ -353,7 +355,10 @@ function ensureMaturityDialog() {
   maturityDialog.className = 'maturity-dialog';
   maturityDialog.setAttribute('aria-labelledby', 'maturity-dialog-title');
   maturityDialog.innerHTML = `
-    <h3 id="maturity-dialog-title"></h3>
+    <div class="dialog-header">
+      <h3 id="maturity-dialog-title"></h3>
+      <button type="button" data-maturity-close>✕ 閉じる</button>
+    </div>
     <section class="maturity-estimate-summary">
       <p data-maturity-source></p>
       <p data-maturity-current></p>
@@ -377,7 +382,6 @@ function ensureMaturityDialog() {
         <p class="maturity-error" role="status" aria-live="polite"></p>
         <div class="maturity-actions">
           <button type="submit" class="btn-green">成熟度を保存</button>
-          <button type="button" data-maturity-close>閉じる</button>
         </div>
       </form>
     </details>`;
