@@ -561,11 +561,18 @@ deleteAllAction.addEventListener('click', () => {
 document.getElementById('f-color-id').addEventListener('input', () => { document.getElementById('f-cid-min').value = ''; document.getElementById('f-cid-max').value = ''; });
 ['f-cid-min','f-cid-max'].forEach(id => document.getElementById(id).addEventListener('input', () => { document.getElementById('f-color-id').value = ''; }));
 
-const filterIds = ['f-gender','f-lv-min','f-lv-max','f-hp-min','f-hp-max','f-st-min','f-st-max','f-ox-min','f-ox-max','f-fd-min','f-fd-max','f-wt-min','f-wt-max','f-ml-min','f-ml-max','f-color-id','f-cid-min','f-cid-max','f-date-min','f-date-max'];
-filterIds.forEach(id => document.getElementById(id).addEventListener('input', renderTable));
+const filterIds = ['f-gender','f-growing','f-lv-min','f-lv-max','f-hp-min','f-hp-max','f-st-min','f-st-max','f-ox-min','f-ox-max','f-fd-min','f-fd-max','f-wt-min','f-wt-max','f-ml-min','f-ml-max','f-color-id','f-cid-min','f-cid-max','f-date-min','f-date-max'];
+filterIds.forEach(id => document.getElementById(id).addEventListener(
+  id === 'f-growing' ? 'change' : 'input',
+  renderTable
+));
 document.getElementById('reset-filters-btn').addEventListener('click', () => {
   document.getElementById('f-gender').value = 'ALL';
-  filterIds.slice(1).forEach(id => document.getElementById(id).value = '');
+  filterIds.slice(1).forEach(id => {
+    const control = document.getElementById(id);
+    if (control.type === 'checkbox') control.checked = false;
+    else control.value = '';
+  });
   renderTable();
 });
 document.querySelectorAll('th[data-key]').forEach(th => {

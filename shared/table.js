@@ -18,6 +18,7 @@ function renderTable() {
   speciesDinos.forEach(d => { for (const k in maxStats) if (d[k] > maxStats[k]) maxStats[k] = d[k]; });
 
   const fGender = document.getElementById('f-gender').value;
+  const growingOnly = document.getElementById('f-growing').checked;
   const targetIds = document.getElementById('f-color-id').value.split(/[,、\s]+/).map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
   const cidMin = parseInt(document.getElementById('f-cid-min').value, 10), cidMax = parseInt(document.getElementById('f-cid-max').value, 10);
   const minDateStr = document.getElementById('f-date-min').value, maxDateStr = document.getElementById('f-date-max').value;
@@ -25,6 +26,10 @@ function renderTable() {
 
   const filtered = speciesDinos.filter(d => {
     if (fGender !== 'ALL' && d.genderCode !== fGender) return false;
+    if (growingOnly) {
+      const maturity = getMaturityEstimate(d);
+      if (!maturity || maturity.currentAge >= 1) return false;
+    }
     if (!inRange(d.level, 'f-lv-min', 'f-lv-max') || !inRange(d.hp, 'f-hp-min', 'f-hp-max')) return false;
     if (!inRange(d.stamina, 'f-st-min', 'f-st-max') || !inRange(d.oxygen, 'f-ox-min', 'f-ox-max')) return false;
     if (!inRange(d.food, 'f-fd-min', 'f-fd-max') || !inRange(d.weight, 'f-wt-min', 'f-wt-max')) return false;
