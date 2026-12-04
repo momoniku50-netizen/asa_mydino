@@ -290,6 +290,12 @@ function createDinoEditDialog() {
         <label>近接攻撃力 (%)<input name="meleePct" type="number" min="0" step="any" required></label>
         <label>変異（父）<input name="mutMale" type="number" min="0" step="1" required></label>
         <label>変異（母）<input name="mutFemale" type="number" min="0" step="1" required></label>
+        <label>成熟度（%）
+          <span class="dino-edit-maturity-inputs">
+            <input name="babyAgePercent" type="number" min="0" max="100" step="0.1">
+            <input name="babyAgeSlider" type="range" min="0" max="100" step="0.1" aria-label="成熟度スライダー">
+          </span>
+        </label>
         ${Array.from({ length: 6 }, (_, index) =>
     `<label>カラー R${index}<input name="color${index}" type="number" min="0" max="254" step="1" required></label>`
   ).join('')}
@@ -304,6 +310,10 @@ function createDinoEditDialog() {
   dinoEditForm = dinoEditDialog.querySelector('form');
   dinoEditError = dinoEditDialog.querySelector('.dino-edit-error');
   dinoEditForm.addEventListener('submit', saveEditedDino);
+  const babyAgePercent = dinoEditForm.elements.namedItem('babyAgePercent');
+  const babyAgeSlider = dinoEditForm.elements.namedItem('babyAgeSlider');
+  babyAgePercent.addEventListener('input', () => { babyAgeSlider.value = babyAgePercent.value || '0'; });
+  babyAgeSlider.addEventListener('input', () => { babyAgePercent.value = babyAgeSlider.value; });
   dinoEditDialog.querySelector('[data-edit-cancel]').addEventListener('click', () => {
     dinoEditDialog.close();
   });
@@ -333,6 +343,12 @@ function saveEditedDino(event) {
 
   const maleMutations = Number(values.mutMale);
   const femaleMutations = Number(values.mutFemale);
+  const babyAgeText = values.babyAgePercent.trim();
+  const babyAgePercent = babyAgeText === '' ? null : Number(babyAgeText);
+  if (babyAgePercent !== null && (!Number.isFinite(babyAgePercent) || babyAgePercent < 0 || babyAgePercent > 100)) {
+    dinoEditError.textContent = '成熟度は0〜100%で入力してください。';
+    return;
+  }
   const updated = {
     ...current,
     name,
@@ -352,8 +368,18 @@ function saveEditedDino(event) {
     mutMale: maleMutations,
     mutFemale: femaleMutations,
     mutTotal: maleMutations + femaleMutations,
+    ...(babyAgePercent === null
+      ? {}
+      : {
+          babyAge: babyAgePercent / 100,
+          babyAgeAsOf: Date.now()
+        }),
     colors
   };
+  if (babyAgePercent === null) {
+    delete updated.babyAge;
+    delete updated.babyAgeAsOf;
+  }
   const updatedList = dinoList.map(dino => dino.id === editingDinoId ? updated : dino);
   try {
     saveToStorage(updatedList);
@@ -386,6 +412,11 @@ window.editDino = id => {
     dinoEditForm.elements.namedItem(key).value = dino[key] ?? '';
   }
   dinoEditForm.elements.namedItem('gender').value = dino.genderCode;
+  const babyAgePercent = typeof dino.babyAge === 'number' && Number.isFinite(dino.babyAge)
+    ? (dino.babyAge * 100).toFixed(1)
+    : '';
+  dinoEditForm.elements.namedItem('babyAgePercent').value = babyAgePercent;
+  dinoEditForm.elements.namedItem('babyAgeSlider').value = babyAgePercent || '0';
   for (let index = 0; index < 6; index++) {
     const color = dino.colors[index];
     dinoEditForm.elements.namedItem(`color${index}`).value =
