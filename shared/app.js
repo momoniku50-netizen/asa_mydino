@@ -288,8 +288,8 @@ function createDinoEditDialog() {
         <label>食料<input name="food" type="number" min="0" step="any" required></label>
         <label>重量<input name="weight" type="number" min="0" step="any" required></label>
         <label>近接攻撃力 (%)<input name="meleePct" type="number" min="0" step="any" required></label>
-        <label>変異（父）<input name="mutMale" type="number" min="0" step="1" required></label>
-        <label>変異（母）<input name="mutFemale" type="number" min="0" step="1" required></label>
+        <label>変異（父）<input name="mutMale" type="number" min="-2147483648" max="2147483647" step="1" required></label>
+        <label>変異（母）<input name="mutFemale" type="number" min="-2147483648" max="2147483647" step="1" required></label>
         <label>成熟度（%）
           <span class="dino-edit-maturity-inputs">
             <input name="babyAgePercent" type="number" min="0" max="100" step="0.1">
@@ -343,6 +343,12 @@ function saveEditedDino(event) {
 
   const maleMutations = Number(values.mutMale);
   const femaleMutations = Number(values.mutFemale);
+  if (!Number.isInteger(maleMutations) || !Number.isInteger(femaleMutations) ||
+    maleMutations < -2147483648 || maleMutations > 2147483647 ||
+    femaleMutations < -2147483648 || femaleMutations > 2147483647) {
+    dinoEditError.textContent = '変異回数は32ビット符号付き整数（-2147483648〜2147483647）の範囲で入力してください。';
+    return;
+  }
   const babyAgeText = values.babyAgePercent.trim();
   const babyAgePercent = babyAgeText === '' ? null : Number(babyAgeText);
   if (babyAgePercent !== null && (!Number.isFinite(babyAgePercent) || babyAgePercent < 0 || babyAgePercent > 100)) {

@@ -1,5 +1,5 @@
 (() => {
-  const APP_VERSION = '1.1.2';
+  const APP_VERSION = '1.1.3';
   const versionElement = document.getElementById('app-version');
   if (!versionElement) {
     throw new Error('App version display element was not found.');
