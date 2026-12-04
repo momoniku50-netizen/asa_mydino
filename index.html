@@ -17,6 +17,7 @@
     <button id="open-colors-btn" class="btn-orange">🎨 カラーコード一覧</button>
     <button id="export-data-btn" type="button">💾 データを書き出す</button>
     <button id="import-data-btn" type="button">📥 データを読み込む</button>
+    <button id="set-growth-calendar-btn" type="button">🗓 成長倍率設定</button>
     <input id="import-data-input" type="file" accept=".json,application/json" hidden>
     <button id="toggle-help-btn">📂 .ini保存場所</button>
   </div>
@@ -35,7 +36,7 @@
 <input type="file" id="file-input" multiple accept=".ini" style="display:none;">
 
 <div class="species-section">
-  <span class="species-label">▼ 恐竜の種類を選択（前提表示）</span>
+  <span class="species-label">▼ 恐竜の種類を選択</span>
   <div class="species-row">
     <div class="species-tabs" id="species-tabs"></div>
     <div style="display:flex; gap:8px; margin-left:auto;">
@@ -98,7 +99,7 @@
   <div id="count-display">表示中: 0 体</div>
   <div style="display:flex; gap:6px;">
     <button id="btn-mode-table" class="mode-btn active" onclick="toggleViewMode('TABLE')">📋 ステータス一覧</button>
-    <button id="btn-mode-matrix" class="mode-btn" onclick="toggleViewMode('MATRIX')">🎨 部位別カラー表 (R0〜R5)</button>
+    <button id="btn-mode-matrix" class="mode-btn" onclick="toggleViewMode('MATRIX')">🎨 部位別カラー表</button>
   </div>
 </div>
 
@@ -126,6 +127,8 @@
 <script src="shared/traits.js"></script>
 <script src="shared/traits_ui.js"></script>
 <script src="shared/creature_names.js"></script>
+<script src="shared/creature_breeding.js"></script>
+<script src="shared/maturity.js"></script>
 <script src="shared/parser.js"></script>
 <script src="shared/table.js"></script>
 <script src="shared/app.js"></script>

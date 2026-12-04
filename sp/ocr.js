@@ -6,6 +6,8 @@ const ocrStatus = document.getElementById('ocr-status');
 const ocrForm = document.getElementById('ocr-entry-form');
 const ocrRegistration = document.getElementById('ocr-registration');
 const ocrMethodSelect = document.getElementById('ocr-method');
+const maturityPercentInput = ocrForm.elements.namedItem('babyAgePercent');
+const maturitySliderInput = ocrForm.elements.namedItem('babyAgeSlider');
 const geminiApiKeyField = document.getElementById('gemini-api-key-field');
 const geminiApiKeyInput = document.getElementById('gemini-api-key');
 const GEMINI_API_KEY_STORAGE_KEY = 'asa_gemini_api_key_v1';
@@ -30,6 +32,22 @@ let ocrImageCanvas = null;
 let colorCropCanvas = null;
 let ocrResultText = '';
 const NUMERIC_OCR_MARKER = '[NUMERIC OCR]';
+
+function getDefaultMaturityPercent(stage) {
+  return ({ BABY: 5, JUVENILE: 30, ADOLESCENT: 75 })[stage] ?? 100;
+}
+
+function setMaturityPercent(value) {
+  maturityPercentInput.value = value;
+  maturitySliderInput.value = value;
+}
+
+maturityPercentInput.addEventListener('input', () => {
+  maturitySliderInput.value = maturityPercentInput.value;
+});
+maturitySliderInput.addEventListener('input', () => {
+  maturityPercentInput.value = maturitySliderInput.value;
+});
 
 function isGeminiMode() {
   return ocrMethodSelect.value === 'gemini';
@@ -92,6 +110,12 @@ function validateGeminiResult(value) {
     }
   }
   if (value.gender === 'F' || value.gender === 'M') result.gender = value.gender;
+  const babyStage = typeof value.babyStage === 'string'
+    ? value.babyStage.trim().toUpperCase()
+    : '';
+  if (['BABY', 'JUVENILE', 'ADOLESCENT'].includes(babyStage)) {
+    result.babyStage = babyStage;
+  }
 
   const numericFields = {
     level: number => Number.isInteger(number) && number >= 1,
@@ -162,6 +186,7 @@ function applyGeminiValues(value, models, usedModel) {
     if (parsed[key] !== undefined) ocrForm.elements.namedItem(key).value = parsed[key];
     else missingFields.push(fieldLabels[key]);
   }
+  setMaturityPercent(getDefaultMaturityPercent(parsed.babyStage));
   if (parsed.colors) {
     parsed.colors.forEach((id, index) => {
       if (id !== null) ocrForm.elements.namedItem(`color${index}`).value = id;
@@ -250,12 +275,13 @@ async function recognizeWithGemini(file, apiKey) {
     : '{}';
   const prompt = [
     '画像はARK: Survival Ascendedのクライオポッド内の恐竜情報画面です。',
-    '最初に画面上部のタイトル行を確認してください。タイトルは「名前 - LVL レベル (種類名)」の形式です。',
-    'nameは「- LVL」より前、levelは「LVL」の直後の数値、speciesはレベルの後にある最後の括弧内だけから読み取ってください。',
+    '最初に画面上部のタイトル行を確認してください。タイトルは「状態 名前 - LVL レベル (種類名)」または「名前 - LVL レベル (種類名)」の形式です。',
+    'タイトルの名前部分にBABY、JUVENILE、ADOLESCENTがあれば、最初に現れた1つをbabyStageに設定し、nameからその状態語だけを取り除いてください。該当がなければbabyStageはnullです。',
+    'nameは状態語を除いた「- LVL」より前、levelは「LVL」の直後の数値、speciesはレベルの後にある最後の括弧内だけから読み取ってください。',
     '例:「Rocky - LVL 135 (Rex)」ならnameは「Rocky」、levelは135、speciesは「REX」です。',
     '名前から種類を推測したり、種類名を別名に翻訳したりしないでください。英字の種類名は大文字にし、判読できない場合はnullにしてください。',
     '画像内で確認できる情報だけを読み取り、推測で補わず、次のJSONオブジェクトだけを返してください。',
-    'キー: species (恐竜の種類名), name (恐竜の名前), gender (メスならF、オスならM、不明ならnull),',
+    'キー: species (恐竜の種類名), name (恐竜の名前), babyStage (BABY/JUVENILE/ADOLESCENTまたはnull), gender (メスならF、オスならM、不明ならnull),',
     'level (レベル), hp, stamina, oxygen, food, weight, meleePct (近接攻撃力のパーセント数値),',
     'mutMale (父の変異数), mutFemale (母の変異数), colors (カラーIDをn個並べた配列)。',
     'カラー枠は画面に表示されているカラー枠の数字を左から順に読み取り、その恐竜の有効リージョン位置に配置してください。無効なリージョン（枠がない場所）は 0 を入れてください。',
@@ -1187,7 +1213,13 @@ function parseCryopodScreenshotText(text, gender = '') {
   )).find(Boolean);
   const result = {};
   if (title) {
-    result.name = title[1].trim();
+    let titleName = title[1].trim();
+    const stage = titleName.match(/\b(BABY|JUVENILE|ADOLESCENT)\b/i);
+    if (stage) {
+      result.babyStage = stage[1].toUpperCase();
+      titleName = titleName.replace(stage[0], ' ').replace(/^[\s|:：-]+|[\s|:：-]+$/g, '').trim();
+    }
+    result.name = titleName;
     result.species = title[3].trim().toUpperCase().replace(/\s+/g, ' ');
     result.level = Number(title[2]);
   }
@@ -1512,6 +1544,7 @@ function applyOcrValues() {
   for (const key of ['species', 'name', 'gender', 'level', 'hp', 'stamina', 'oxygen', 'food', 'weight', 'meleePct', 'mutMale', 'mutFemale']) {
     if (parsed[key] !== undefined) ocrForm.elements.namedItem(key).value = parsed[key];
   }
+  setMaturityPercent(getDefaultMaturityPercent(parsed.babyStage));
   if (parsed.colors) parsed.colors.forEach((id, index) => {
     if (id !== null) ocrForm.elements.namedItem(`color${index}`).value = id;
   });
@@ -1762,11 +1795,14 @@ ocrForm.addEventListener('submit', event => {
   const maleMutations = Number(values.mutMale);
   const femaleMutations = Number(values.mutFemale);
   const species = values.species.trim();
+  const importedAt = Date.now();
   const dino = {
     id: `ocr_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
     fileName: 'スマートフォンOCR',
     source: 'ocr',
-    importedAt: Date.now(),
+    importedAt,
+    babyAge: Number(values.babyAgePercent) / 100,
+    babyAgeAsOf: importedAt,
     name: values.name.trim(),
     species,
     entityId: getCreatureEntityIdByName(species),
