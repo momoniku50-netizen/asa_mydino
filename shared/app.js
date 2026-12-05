@@ -240,6 +240,11 @@ if (dropZone && fileInput) {
 
 function renderSpeciesTabs() {
   speciesTabsEl.innerHTML = '';
+  const breedingPlanButton = document.getElementById('open-breeding-plan-btn');
+  if (breedingPlanButton) {
+    breedingPlanButton.disabled = !selectedSpecies ||
+      !dinoList.some(dino => dino.species === selectedSpecies);
+  }
   const counts = {};
   dinoList.forEach(d => { counts[d.species] = (counts[d.species] || 0) + 1; });
   const names = Object.keys(counts).sort();

@@ -35,7 +35,12 @@
                 <td><input type="number" min="0" step="1" value="0" required data-stat-index="${index}" data-field="wild" aria-label="${stat.label} 野生Pt"></td>
                 <td><input type="number" min="0" step="1" value="0" required data-stat-index="${index}" data-field="mutation" aria-label="${stat.label} 変異Pt"></td>
                 <td><input type="number" min="0" max="100" step="0.1" value="100" required data-stat-index="${index}" data-field="imprint" aria-label="${stat.label} 刷込み率"></td>
-                <td><input type="number" min="0" step="1" value="0" required data-stat-index="${index}" data-field="domesticated" aria-label="${stat.label} レベル振りPt"></td>
+                <td>
+                  <div class="breeding-plan-level-input">
+                    <input type="number" min="0" step="1" value="0" required data-stat-index="${index}" data-field="domesticated" aria-label="${stat.label} レベル振りPt">
+                    <small data-level-increase="${index}">↑（-）</small>
+                  </div>
+                </td>
                 <td class="text-center" data-final-stat="${index}">-</td>
               </tr>`).join('')}
           </tbody>
@@ -75,9 +80,7 @@
               <tbody data-maturity-stage-rows></tbody>
             </table>
           </section>
-          <p class="breeding-plan-date" data-maturity-date></p>
         </div>
-        <p class="breeding-plan-note">到達予定日は、表示時点の日時からの概算です。</p>
         <p class="breeding-plan-error" data-period-error role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -201,6 +204,7 @@
       statsError.textContent = '各ポイントは0以上の整数、刷込み率は0～100で入力してください。';
       statDefinitions.forEach((stat, index) => {
         dialog.querySelector(`[data-final-stat="${index}"]`).textContent = '-';
+        dialog.querySelector(`[data-level-increase="${index}"]`).textContent = '↑（-）';
       });
       return;
     }
@@ -222,10 +226,14 @@
         (wildValue * baseHealthMultiplier * imprintMultiplier +
           tameAdd * multipliers.tamedAdd[index]) *
         (1 + tameAffinity * multipliers.tamedAff[index]);
+      const oneLevelIncrease =
+        postTameValue * tamedIncrease * multipliers.tamed[index];
       const finalValue = postTameValue *
         (1 + values.domesticated * tamedIncrease * multipliers.tamed[index]);
       dialog.querySelector(`[data-final-stat="${index}"]`).textContent =
         formatStatValue(finalValue, index);
+      dialog.querySelector(`[data-level-increase="${index}"]`).textContent =
+        `↑（${formatStatValue(oneLevelIncrease, index)}）`;
     });
   }
 
@@ -233,7 +241,6 @@
     const breedingStats = calcBreedingStats(selectedEntityId);
     const result = dialog.querySelector('[data-period-result]');
     const periodDate = dialog.querySelector('[data-period-date]');
-    const maturityDate = dialog.querySelector('[data-maturity-date]');
     const exampleResults = Array.from(dialog.querySelectorAll('[data-example-duration]'));
     periodError.textContent = '';
     renderMaturityStageTable(breedingStats);
@@ -241,7 +248,6 @@
       periodError.textContent = 'この恐竜の交配・育成時間データがありません。';
       result.textContent = '-';
       periodDate.textContent = '';
-      maturityDate.textContent = '';
       exampleResults.forEach(example => { example.textContent = '-'; });
       dialog.querySelectorAll('[data-example-date]').forEach(exampleDate => {
         exampleDate.textContent = '';
@@ -261,8 +267,6 @@
     periodDate.textContent = validCount
       ? `到達予定日: ${formatCompletionDate(generationSeconds * count, now)}`
       : '';
-    maturityDate.textContent =
-      `成体予定日: ${formatCompletionDate(breedingStats.matureSec, now)}`;
     exampleResults.forEach(example => {
       const exampleCount = Number(example.dataset.exampleDuration);
       example.textContent = formatDuration(generationSeconds * exampleCount);
@@ -315,6 +319,7 @@
         : 'まず恐竜の種類を選択してください。';
       statDefinitions.forEach((stat, index) => {
         dialog.querySelector(`[data-final-stat="${index}"]`).textContent = '-';
+        dialog.querySelector(`[data-level-increase="${index}"]`).textContent = '↑（-）';
       });
     }
     renderPeriod();

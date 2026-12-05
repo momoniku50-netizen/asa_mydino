@@ -30,7 +30,8 @@ button.btn-ai:hover { background: #1976d2; }
 button.btn-green { background: #2e7d32; border-color: #4caf50; font-weight: bold; }
 button.btn-green:hover { background: #388e3c; }
 button.btn-plan { background: #075e74; border-color: #20b6c8; font-weight: bold; }
-button.btn-plan:hover { background: #087f98; }
+button.btn-plan:hover:not(:disabled) { background: #087f98; }
+button.btn-plan:disabled { opacity: 0.45; cursor: not-allowed; }
 button.btn-orange { background: #b85d00; border-color: #e67e22; font-weight: bold; }
 button.btn-orange:hover { background: #d36b00; }
 button.btn-danger { background: #5c1e1e; }
@@ -257,6 +258,8 @@ td.text-center { text-align: center; }
 .breeding-plan-table td:first-child { text-align: left; white-space: nowrap; }
 .breeding-plan-table td input { box-sizing: border-box; width: 82px; min-height: 34px; }
 .breeding-plan-table td input[name="imprint"] { width: 92px; }
+.breeding-plan-level-input { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.breeding-plan-level-input small { color: #a5d6a7; font-size: 11px; white-space: nowrap; }
 .breeding-plan-error { min-height: 1.4em; color: #ff8a80; font-size: 13px; }
 .breeding-plan-note { margin: 8px 0; color: #aaa; font-size: 12px; }
 .breeding-plan-base-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
