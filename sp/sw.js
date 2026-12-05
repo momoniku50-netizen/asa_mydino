@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asa-sp-shell-v1.1.0';
+const CACHE_NAME = 'asa-sp-shell-v1.1.4';
 const APP_SHELL = [
   './',
   './index.html',
