@@ -29,6 +29,8 @@ button.btn-ai { background: #1565c0; border-color: #2196f3; font-weight: bold; }
 button.btn-ai:hover { background: #1976d2; }
 button.btn-green { background: #2e7d32; border-color: #4caf50; font-weight: bold; }
 button.btn-green:hover { background: #388e3c; }
+button.btn-plan { background: #075e74; border-color: #20b6c8; font-weight: bold; }
+button.btn-plan:hover { background: #087f98; }
 button.btn-orange { background: #b85d00; border-color: #e67e22; font-weight: bold; }
 button.btn-orange:hover { background: #d36b00; }
 button.btn-danger { background: #5c1e1e; }
@@ -230,6 +232,52 @@ td.text-center { text-align: center; }
 .matrix-hit { background: #2e7d32; color: #fff; font-weight: bold; cursor: pointer; }
 .matrix-hit:hover { background: #43a047; }
 .matrix-unused { background: repeating-linear-gradient(45deg, #181a1b, #181a1b 2px, #232628 2px, #232628 4px); color: #444; }
+.breeding-plan-dialog {
+  box-sizing: border-box;
+  width: calc(100vw - 24px);
+  max-width: 1080px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  border: 1px solid #4caf50;
+  border-radius: 10px;
+  background: #1c1f20;
+  color: #e8e6e3;
+}
+.breeding-plan-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+.breeding-plan-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.breeding-plan-header h3 { margin: 0; color: #81c784; }
+.breeding-plan-species { margin: 8px 0 14px; color: #aaa; }
+.breeding-plan-tabs { display: flex; gap: 6px; border-bottom: 1px solid #383c3f; margin-bottom: 14px; }
+.breeding-plan-tab.active { background: #1565c0; border-color: #2196f3; font-weight: bold; }
+.breeding-plan-panel[hidden] { display: none; }
+.breeding-plan-table-wrap { overflow-x: auto; }
+.breeding-plan-table { min-width: 680px; }
+.breeding-plan-table th { cursor: default; }
+.breeding-plan-table td:first-child { text-align: left; white-space: nowrap; }
+.breeding-plan-table td input { box-sizing: border-box; width: 82px; min-height: 34px; }
+.breeding-plan-table td input[name="imprint"] { width: 92px; }
+.breeding-plan-error { min-height: 1.4em; color: #ff8a80; font-size: 13px; }
+.breeding-plan-note { margin: 8px 0; color: #aaa; font-size: 12px; }
+.breeding-plan-base-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 12px; }
+.breeding-plan-base-stats div { padding: 7px 9px; border-radius: 5px; background: #25282a; }
+.breeding-plan-base-reference h4, .breeding-plan-section h4 { margin: 16px 0 8px; color: #81c784; }
+.breeding-plan-section { display: grid; gap: 10px; }
+.breeding-plan-count { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.breeding-plan-count input { width: 100px !important; }
+.breeding-plan-result { padding: 12px; border: 1px solid #4caf50; border-radius: 6px; background: #1d2b23; font-size: 18px; font-weight: bold; }
+.breeding-plan-date { margin: 6px 0 0; color: #a5d6a7; font-size: 13px; }
+.breeding-plan-examples { display: grid; gap: 8px; }
+.breeding-plan-example { display: flex; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid #383c3f; border-radius: 6px; background: #202325; }
+.breeding-plan-example strong { color: #a5d6a7; text-align: right; }
+.breeding-plan-example small { display: block; margin-top: 4px; color: #ccc; font-size: 12px; font-weight: normal; }
+.breeding-plan-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+@media (max-width: 600px) {
+  .breeding-plan-dialog { padding: 12px; }
+  .breeding-plan-base-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .breeding-plan-example { flex-direction: column; gap: 4px; }
+  .breeding-plan-example strong { text-align: left; }
+}
 @media (min-width: 760px) {
   .dino-edit-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

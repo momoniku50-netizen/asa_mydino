@@ -51,8 +51,11 @@ function renderTable() {
 
   filtered.forEach(d => {
     const maturity = getMaturityEstimate(d);
+    const maturityPercent = maturity
+      ? Math.floor(maturity.currentAge * 100)
+      : null;
     const maturityButtonHtml = maturity && maturity.currentAge < 1
-      ? `<button class="maturity-status-button" type="button" aria-label="${escapeHtml(d.name)}の成熟度 ${(maturity.currentAge * 100).toFixed(0)}パーセントを表示">🐣 ${(maturity.currentAge * 100).toFixed(0)}%</button>`
+      ? `<button class="maturity-status-button" type="button" aria-label="${escapeHtml(d.name)}の成熟度 ${maturityPercent}パーセントを表示">🐣 ${maturityPercent}%</button>`
       : '';
     const colorHtml = d.colors.map((c, idx) => {
       const arkCol = getArkColorInfo(c);
