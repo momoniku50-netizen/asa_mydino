@@ -5,8 +5,12 @@ let dinoList = [], selectedSpecies = null, sortKey = 'importedAt', sortAsc = fal
 
 const dropZone = document.getElementById('drop-zone'), fileInput = document.getElementById('file-input');
 const speciesTabsEl = document.getElementById('species-tabs'), tbody = document.querySelector('#dino-table tbody');
+const speciesSearchInput = document.getElementById('species-search');
+const speciesExpandButton = document.getElementById('species-expand-btn');
 const countDisplay = document.getElementById('count-display');
 const toggleFilterBtn = document.getElementById('toggle-filter-btn'), filterBody = document.getElementById('filter-body');
+let speciesExpanded = false;
+let lastSpeciesVisibleLimit;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -245,9 +249,25 @@ function renderSpeciesTabs() {
     breedingPlanButton.disabled = !selectedSpecies ||
       !dinoList.some(dino => dino.species === selectedSpecies);
   }
-  const counts = {};
-  dinoList.forEach(d => { counts[d.species] = (counts[d.species] || 0) + 1; });
-  const names = Object.keys(counts).sort();
+  const counts = new Map();
+  dinoList.forEach(d => counts.set(d.species, (counts.get(d.species) || 0) + 1));
+  const names = [...counts.keys()].sort((a, b) =>
+    counts.get(b) - counts.get(a) || a.localeCompare(b, 'ja'));
+  const visibleLimit = window.matchMedia('(max-width: 600px)').matches ? 3 : 5;
+  lastSpeciesVisibleLimit = visibleLimit;
+  const searchTerm = speciesSearchInput.value.trim().toLocaleLowerCase('ja');
+  const filteredNames = names.filter(name => name.toLocaleLowerCase('ja').includes(searchTerm));
+  let visibleNames = speciesExpanded ? filteredNames : filteredNames.slice(0, visibleLimit);
+  if (!speciesExpanded && filteredNames.includes(selectedSpecies) && !visibleNames.includes(selectedSpecies)) {
+    visibleNames = [...visibleNames.slice(0, -1), selectedSpecies].sort((a, b) =>
+      counts.get(b) - counts.get(a) || a.localeCompare(b, 'ja'));
+  }
+  speciesSearchInput.disabled = !names.length;
+  speciesExpandButton.hidden = filteredNames.length <= visibleLimit;
+  speciesExpandButton.setAttribute('aria-expanded', String(speciesExpanded));
+  speciesExpandButton.textContent = speciesExpanded
+    ? '－ 閉じる'
+    : `＋ すべて表示 (全${names.length}種)`;
   if (!names.length) {
     const message = fileInput
       ? 'データがありません。.iniファイルをドロップしてください。'
@@ -255,14 +275,32 @@ function renderSpeciesTabs() {
     speciesTabsEl.innerHTML = `<span style="color:#777; font-size:13px;">${message}</span>`;
     return;
   }
-  names.forEach(sp => {
+  if (!filteredNames.length) {
+    speciesTabsEl.innerHTML = '<span class="species-no-results">該当する種類がありません</span>';
+    return;
+  }
+  visibleNames.forEach(sp => {
     const btn = document.createElement('button');
     btn.className = 'species-tab' + (sp === selectedSpecies ? ' active' : '');
-    btn.textContent = `${sp} (${counts[sp]})`;
+    btn.textContent = `${sp} (${counts.get(sp)})`;
+    btn.title = `${sp} (${counts.get(sp)}体)`;
     btn.onclick = () => { selectedSpecies = sp; renderSpeciesTabs(); refreshCurrentView(); };
     speciesTabsEl.appendChild(btn);
   });
 }
+
+speciesSearchInput.addEventListener('input', () => {
+  speciesExpanded = false;
+  renderSpeciesTabs();
+});
+speciesExpandButton.addEventListener('click', () => {
+  speciesExpanded = !speciesExpanded;
+  renderSpeciesTabs();
+});
+window.addEventListener('resize', () => {
+  const visibleLimit = window.matchMedia('(max-width: 600px)').matches ? 3 : 5;
+  if (visibleLimit !== lastSpeciesVisibleLimit) renderSpeciesTabs();
+});
 
 window.pickColorId = id => { document.getElementById('f-color-id').value = id; document.getElementById('f-cid-min').value = ''; document.getElementById('f-cid-max').value = ''; filterBody.style.display = 'flex'; toggleFilterBtn.textContent = '▼ 🔍 詳細絞り込み（クリックで開閉）'; renderTable(); };
 window.copyIniName = id => { const d = dinoList.find(x => x.id === id); if (d && d.fileName) { navigator.clipboard.writeText(d.fileName); alert('コピーしました:\n' + d.fileName); } else alert('再読み込みするとファイル名が記録されます'); };
