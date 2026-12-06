@@ -36,9 +36,18 @@
 <input type="file" id="file-input" multiple accept=".ini" style="display:none;">
 
 <div class="species-section">
-  <span class="species-label">▼ 恐竜の種類を選択</span>
+  <div class="species-heading">
+    <span class="species-label">▼ 恐竜の種類を選択</span>
+    <label class="species-search">
+      <span class="visually-hidden">恐竜名で絞り込み</span>
+      <input id="species-search" type="search" placeholder="🔍 恐竜名で絞り込み" autocomplete="off">
+    </label>
+  </div>
   <div class="species-row">
-    <div class="species-tabs" id="species-tabs"></div>
+    <div class="species-selector">
+      <div class="species-tabs" id="species-tabs"></div>
+      <button id="species-expand-btn" class="species-expand-btn" type="button" aria-expanded="false" hidden></button>
+    </div>
     <div style="display:flex; gap:8px; margin-left:auto;">
       <button id="open-breeding-plan-btn" class="btn-plan" type="button" disabled>育成計画</button>
       <button id="refresh-species-btn" class="btn-green" type="button">種類の最新化</button>

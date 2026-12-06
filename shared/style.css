@@ -11,11 +11,24 @@ h2 { margin: 0; font-size: 20px; }
 #drop-zone { border: 2px dashed #4caf50; padding: 18px; text-align: center; margin-bottom: 16px; border-radius: 8px; background: #1e2122; cursor: pointer; font-size: 14px; }
 #drop-zone:hover { background: #282c2e; }
 .species-section { margin-bottom: 16px; border-bottom: 2px solid #2e3234; padding-bottom: 10px; }
-.species-label { font-size: 12px; color: #aaa; margin-bottom: 6px; display: block; }
+.species-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.species-label { font-size: 12px; color: #aaa; }
+.species-search { position: relative; }
+.species-search input { box-sizing: border-box; width: 210px; padding: 5px 8px; background: #141617; color: #fff; border: 1px solid #444; border-radius: 4px; font-size: 12px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .species-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.species-selector { display: flex; align-items: center; flex: 1 1 420px; min-width: 0; gap: 6px; }
 .species-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+#species-tabs { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
 .species-tab { padding: 8px 14px; background: #232628; color: #ccc; border: 1px solid #3a3e41; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+#species-tabs .species-tab { min-width: 0; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 13px; background: #18242b; color: #c1d5dc; border: 1px solid #3b5964; border-radius: 999px; font-size: 12px; }
+#species-tabs .species-tab:hover { background: #243941; border-color: #5e8794; }
 .species-tab.active { background: #2e7d32; color: #fff; border-color: #4caf50; }
+#species-tabs .species-tab.active { background: #174c56; color: #a4f0e8; border-color: #38b8b0; box-shadow: inset 0 0 0 1px rgba(56, 184, 176, 0.18); }
+#species-tabs .species-tab.active:hover { background: #1d5d66; }
+#species-tabs .species-tab:focus-visible { outline: 2px solid #75dcd4; outline-offset: 2px; }
+.species-expand-btn { flex: 0 0 auto; white-space: nowrap; border-color: #4caf50; color: #a5d6a7; }
+.species-no-results { color: #777; font-size: 13px; }
 .filter-panel { background: #1c1f20; border: 1px solid #33373a; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
 .filter-title { font-weight: bold; margin-bottom: 10px; color: #81c784; display: flex; justify-content: space-between; }
 .filter-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -276,6 +289,13 @@ td.text-center { text-align: center; }
 .breeding-plan-example small { display: block; margin-top: 4px; color: #ccc; font-size: 12px; font-weight: normal; }
 .breeding-plan-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
 @media (max-width: 600px) {
+  .species-heading { gap: 6px; }
+  .species-search { flex: 1 1 145px; min-width: 0; }
+  .species-search input { width: 100%; }
+  .species-selector { flex: 1 1 100%; }
+  #species-tabs .species-tab { max-width: 120px; padding: 7px 9px; }
+  .species-expand-btn { padding: 6px 8px; font-size: 11px; }
+  .species-row > div:last-child { margin-left: 0 !important; }
   .breeding-plan-dialog { padding: 12px; }
   .breeding-plan-base-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .breeding-plan-example { flex-direction: column; gap: 4px; }
