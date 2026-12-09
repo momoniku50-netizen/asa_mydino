@@ -21,7 +21,12 @@ h2 { margin: 0; font-size: 20px; }
 .species-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 #species-tabs { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
 .species-tab { padding: 8px 14px; background: #232628; color: #ccc; border: 1px solid #3a3e41; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
-#species-tabs .species-tab { min-width: 0; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 13px; background: #18242b; color: #c1d5dc; border: 1px solid #3b5964; border-radius: 999px; font-size: 12px; }
+#species-tabs .species-tab { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 180px; overflow: hidden; padding: 7px 13px; background: #18242b; color: #c1d5dc; border: 1px solid #3b5964; border-radius: 999px; font-size: 12px; }
+#species-tabs .species-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#species-tabs .species-tab-count { flex: 0 0 auto; white-space: nowrap; }
+#species-tabs.expanded { flex-wrap: wrap; }
+#species-tabs.expanded .species-tab { flex: 0 0 auto; max-width: none; }
+#species-tabs.expanded .species-tab-name { overflow: visible; text-overflow: clip; }
 #species-tabs .species-tab:hover { background: #243941; border-color: #5e8794; }
 .species-tab.active { background: #2e7d32; color: #fff; border-color: #4caf50; }
 #species-tabs .species-tab.active { background: #174c56; color: #a4f0e8; border-color: #38b8b0; box-shadow: inset 0 0 0 1px rgba(56, 184, 176, 0.18); }

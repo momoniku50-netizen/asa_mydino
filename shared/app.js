@@ -244,6 +244,7 @@ if (dropZone && fileInput) {
 
 function renderSpeciesTabs() {
   speciesTabsEl.innerHTML = '';
+  speciesTabsEl.classList.toggle('expanded', speciesExpanded);
   const breedingPlanButton = document.getElementById('open-breeding-plan-btn');
   if (breedingPlanButton) {
     breedingPlanButton.disabled = !selectedSpecies ||
@@ -282,7 +283,13 @@ function renderSpeciesTabs() {
   visibleNames.forEach(sp => {
     const btn = document.createElement('button');
     btn.className = 'species-tab' + (sp === selectedSpecies ? ' active' : '');
-    btn.textContent = `${sp} (${counts.get(sp)})`;
+    const nameLabel = document.createElement('span');
+    nameLabel.className = 'species-tab-name';
+    nameLabel.textContent = sp;
+    const countLabel = document.createElement('span');
+    countLabel.className = 'species-tab-count';
+    countLabel.textContent = `(${counts.get(sp)})`;
+    btn.append(nameLabel, countLabel);
     btn.title = `${sp} (${counts.get(sp)}体)`;
     btn.onclick = () => { selectedSpecies = sp; renderSpeciesTabs(); refreshCurrentView(); };
     speciesTabsEl.appendChild(btn);

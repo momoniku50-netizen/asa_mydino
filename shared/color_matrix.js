@@ -29,7 +29,8 @@ function renderColorMatrix() {
   });
 
   const allColors = getAllArkColors();
-  const colsCount = Math.max(1, Math.min(4, Math.floor((wrap.clientWidth || window.innerWidth - 40) / 350)));
+  const maxCols = Number(wrap.dataset.maxColumns || 4);
+  const colsCount = Math.max(1, Math.min(maxCols, Math.floor((wrap.clientWidth || window.innerWidth - 40) / 350)));
   const perCol = Math.ceil(allColors.length / colsCount);
 
   const buildSubTable = (list) => {
