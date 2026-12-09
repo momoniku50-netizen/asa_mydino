@@ -40,24 +40,20 @@
   </section>
 
   <section class="ini-settings-section">
-    <label class="ini-auto-import-option">
-      <input id="auto-import-enabled" type="checkbox">
-      <span>自動取り込みを有効にする</span>
-    </label>
-    <p class="ini-settings-note">PC版アプリを開いている間、設定したフォルダとそのサブフォルダを5秒ごとに確認し、新規・更新された.iniファイルを取り込みます。</p>
-  </section>
-
-  <section class="ini-settings-section">
-    <h4>自分の .ini 保存フォルダ</h4>
-    <p id="selected-ini-folder" class="selected-ini-file">フォルダが選択されていません</p>
+    <h4>INIファイルの再取り込み</h4>
+    <p id="selected-ini-folder" class="selected-ini-folder">フォルダが選択されていません</p>
     <div class="ini-settings-actions">
-      <button id="select-ini-folder-btn" class="btn-green" type="button">保存フォルダを設定</button>
-      <button id="clear-ini-folder-btn" type="button" disabled>設定を解除</button>
+      <button id="select-ini-folder-btn" class="btn-green" type="button">フォルダを選択</button>
+      <button id="import-selected-ini-btn" type="button" disabled>選択したINIを取り込む</button>
     </div>
-    <p class="ini-settings-note">INIファイルが入るフォルダを選択してください。サブフォルダも監視します。ブラウザーの仕様によりフルパスは表示できません。</p>
+    <p class="ini-settings-note">選択したフォルダ内とサブフォルダ内の.iniを取り込みます。
+      <br>フォルダ選択時のボタンが「アップロード」になっていますが、ブラウザで読み取るだけで外部にアップロードはしません。
+      <br>「データ削除」で削除した恐竜は一括取り込みでスキップします。
+      <br>選択状態はこのページを開いている間だけ保持されます。</p>
   </section>
   <p id="ini-settings-status" class="ini-settings-status" role="status" aria-live="polite"></p>
 </dialog>
+<input id="ini-folder-input" type="file" webkitdirectory directory multiple hidden>
 
 <div id="drop-zone">ここにエクスポートした .ini ファイルをドラッグ＆ドロップ（またはクリックして選択）</div>
 <input type="file" id="file-input" multiple accept=".ini" style="display:none;">
@@ -171,8 +167,6 @@
 <script src="shared/parser.js"></script>
 <script src="shared/table.js"></script>
 <script src="shared/app.js"></script>
-<script src="shared/ini_file_handle_store.js?v=folder-monitor-1"></script>
-<script src="shared/ini_auto_import.js?v=folder-monitor-1"></script>
 <script src="shared/ini_settings.js?v=folder-monitor-1"></script>
 <script src="shared/breeding_plan.js"></script>
 </body>

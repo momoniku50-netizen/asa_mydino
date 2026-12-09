@@ -1,7 +1,9 @@
 const STORAGE_KEY = 'asa_dino_manager_data_v1';
+const DELETED_DINO_IDS_STORAGE_KEY = 'asa_dino_manager_deleted_dino_ids_v1';
 const BACKUP_FORMAT = 'asa-mydino-manager';
 const BACKUP_VERSION = 1;
 let dinoList = [], selectedSpecies = null, sortKey = 'importedAt', sortAsc = false;
+let deletedDinoIds = new Set();
 const dropZone = document.getElementById('drop-zone'), fileInput = document.getElementById('file-input');
 const speciesTabsEl = document.getElementById('species-tabs'), tbody = document.querySelector('#dino-table tbody');
 const speciesSearchInput = document.getElementById('species-search');
@@ -27,6 +29,35 @@ function loadFromStorage() {
   ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView();
 }
 function saveToStorage(records = dinoList) { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+
+function loadDeletedDinoIds() {
+  try {
+    const saved = localStorage.getItem(DELETED_DINO_IDS_STORAGE_KEY);
+    if (!saved) return;
+    const ids = JSON.parse(saved);
+    if (!Array.isArray(ids) || !ids.every(id => typeof id === 'string')) {
+      console.error('保存された削除済み恐竜IDの形式が不正です。');
+      return;
+    }
+    deletedDinoIds = new Set(ids);
+  } catch (error) {
+    console.error('削除済み恐竜IDを読み込めませんでした。', error);
+  }
+}
+
+function rememberDeletedDinoIds(records) {
+  if (!records.length) return true;
+  const updatedIds = new Set(deletedDinoIds);
+  records.forEach(dino => updatedIds.add(dino.id));
+  try {
+    localStorage.setItem(DELETED_DINO_IDS_STORAGE_KEY, JSON.stringify([...updatedIds]));
+  } catch (error) {
+    alert(`削除済み恐竜の記録を保存できませんでした: ${error.message}`);
+    return false;
+  }
+  deletedDinoIds = updatedIds;
+  return true;
+}
 
 function isFiniteNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
@@ -171,22 +202,40 @@ function ensureSelectedSpecies() {
   else if (!selectedSpecies || !speciesSet.has(selectedSpecies)) selectedSpecies = speciesSet.values().next().value;
 }
 
-function handleFiles(fileList) {
+function handleFiles(fileList, options = {}) {
+  const { skipDeleted = false, onComplete } = options;
   const files = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.ini'));
   if (!files.length) return;
   let loadedCount = 0, lastAdded = null;
+  let importedCount = 0, skippedCount = 0, invalidCount = 0, readErrorCount = 0;
+  const completeFile = () => {
+    if (++loadedCount !== files.length) return;
+    if (lastAdded && !selectedSpecies) selectedSpecies = lastAdded;
+    saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView();
+    if (onComplete) onComplete({ importedCount, skippedCount, invalidCount, readErrorCount });
+  };
   files.forEach(file => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const parsed = parseIni(e.target.result, file.name);
       if (parsed) {
-        lastAdded = parsed.species;
-        upsertDinoRecord(parsed);
+        const isDeletedAndMissing = skipDeleted && deletedDinoIds.has(parsed.id) &&
+          !dinoList.some(dino => dino.id === parsed.id);
+        if (isDeletedAndMissing) {
+          skippedCount++;
+        } else {
+          lastAdded = parsed.species;
+          upsertDinoRecord(parsed);
+          importedCount++;
+        }
+      } else {
+        invalidCount++;
       }
-      if (++loadedCount === files.length) {
-        if (lastAdded && !selectedSpecies) selectedSpecies = lastAdded;
-        saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView();
-      }
+      completeFile();
+    };
+    reader.onerror = () => {
+      readErrorCount++;
+      completeFile();
     };
     reader.readAsText(file);
   });
@@ -313,7 +362,12 @@ window.addEventListener('resize', () => {
 
 window.pickColorId = id => { document.getElementById('f-color-id').value = id; document.getElementById('f-cid-min').value = ''; document.getElementById('f-cid-max').value = ''; filterBody.style.display = 'flex'; toggleFilterBtn.textContent = '▼ 🔍 詳細絞り込み（クリックで開閉）'; renderTable(); };
 window.copyIniName = id => { const d = dinoList.find(x => x.id === id); if (d && d.fileName) { navigator.clipboard.writeText(d.fileName); alert('コピーしました:\n' + d.fileName); } else alert('再読み込みするとファイル名が記録されます'); };
-window.deleteDino = id => { dinoList = dinoList.filter(d => d.id !== id); saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView(); };
+window.deleteDino = id => {
+  const deletedDino = dinoList.find(dino => dino.id === id);
+  if (!deletedDino || !rememberDeletedDinoIds([deletedDino])) return;
+  dinoList = dinoList.filter(dino => dino.id !== id);
+  saveToStorage(); ensureSelectedSpecies(); renderSpeciesTabs(); refreshCurrentView();
+};
 
 let dinoEditDialog;
 let dinoEditForm;
@@ -594,6 +648,8 @@ document.getElementById('cancel-delete-data-btn').addEventListener('click', () =
 });
 deleteSpeciesAction.addEventListener('click', () => {
   if (!selectedSpecies || !dinoList.some(dino => dino.species === selectedSpecies)) return;
+  const deletedDinos = dinoList.filter(dino => dino.species === selectedSpecies);
+  if (!rememberDeletedDinoIds(deletedDinos)) return;
   dinoList = dinoList.filter(dino => dino.species !== selectedSpecies);
   saveToStorage();
   ensureSelectedSpecies();
@@ -603,6 +659,7 @@ deleteSpeciesAction.addEventListener('click', () => {
 });
 deleteAllAction.addEventListener('click', () => {
   if (!dinoList.length) return;
+  if (!rememberDeletedDinoIds(dinoList)) return;
   dinoList = [];
   saveToStorage();
   ensureSelectedSpecies();
@@ -630,4 +687,5 @@ document.getElementById('reset-filters-btn').addEventListener('click', () => {
 document.querySelectorAll('th[data-key]').forEach(th => {
   th.addEventListener('click', () => { const key = th.dataset.key; if (sortKey === key) sortAsc = !sortAsc; else { sortKey = key; sortAsc = false; } renderTable(); });
 });
+loadDeletedDinoIds();
 loadFromStorage();
