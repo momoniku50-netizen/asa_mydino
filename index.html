@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>ASA 恐竜管理ツール</title>
 <link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/ini-settings.css">
 </head>
 <body>
 
@@ -19,18 +20,44 @@
     <button id="import-data-btn" type="button">📥 データを読み込む</button>
     <button id="set-growth-calendar-btn" type="button">🗓 成長倍率設定</button>
     <input id="import-data-input" type="file" accept=".json,application/json" hidden>
-    <button id="toggle-help-btn">📂 .ini保存場所</button>
+    <button id="open-ini-settings-btn">📂 .ini保存場所</button>
   </div>
 </div>
 
-<div id="help-box" class="help-box" style="display:none;">
-  <p><strong>【PC / Steam版】エクスポートした .ini ファイルの保存先フォルダ：</strong></p>
-  <div class="path-row">
-    <code id="export-path">C:\Program Files (x86)\Steam\steamapps\common\ARK Survival Ascended\ShooterGame\Saved\DinoExports\</code>
-    <button id="copy-path-btn">パスをコピー</button>
+<dialog id="ini-settings-dialog" class="ini-settings-dialog" aria-labelledby="ini-settings-title">
+  <div class="ini-settings-header">
+    <h3 id="ini-settings-title">.ini保存場所の設定</h3>
+    <button id="close-ini-settings-btn" type="button">閉じる</button>
   </div>
-  <p class="help-note">※上記フォルダ内の「数字の羅列（プレイヤーID）フォルダ」の中に <code>DinoExport_〇〇.ini</code> が保存されています。</p>
-</div>
+  <section class="ini-settings-section">
+    <h4>保存先の参考情報</h4>
+    <p>【PC / Steam版】エクスポートした .ini ファイルの標準的な保存先フォルダ：</p>
+    <div class="ini-path-row">
+      <code id="export-path">C:\Program Files (x86)\Steam\steamapps\common\ARK Survival Ascended\ShooterGame\Saved\DinoExports\</code>
+      <button id="copy-path-btn" type="button">パスをコピー</button>
+    </div>
+    <p class="ini-settings-note">上記フォルダ内の「数字の羅列（プレイヤーID）フォルダ」の中に <code>DinoExport_〇〇.ini</code> が保存されています。</p>
+  </section>
+
+  <section class="ini-settings-section">
+    <label class="ini-auto-import-option">
+      <input id="auto-import-enabled" type="checkbox">
+      <span>自動取り込みを有効にする</span>
+    </label>
+    <p class="ini-settings-note">PC版アプリを開いている間、設定したフォルダとそのサブフォルダを5秒ごとに確認し、新規・更新された.iniファイルを取り込みます。</p>
+  </section>
+
+  <section class="ini-settings-section">
+    <h4>自分の .ini 保存フォルダ</h4>
+    <p id="selected-ini-folder" class="selected-ini-file">フォルダが選択されていません</p>
+    <div class="ini-settings-actions">
+      <button id="select-ini-folder-btn" class="btn-green" type="button">保存フォルダを設定</button>
+      <button id="clear-ini-folder-btn" type="button" disabled>設定を解除</button>
+    </div>
+    <p class="ini-settings-note">INIファイルが入るフォルダを選択してください。サブフォルダも監視します。ブラウザーの仕様によりフルパスは表示できません。</p>
+  </section>
+  <p id="ini-settings-status" class="ini-settings-status" role="status" aria-live="polite"></p>
+</dialog>
 
 <div id="drop-zone">ここにエクスポートした .ini ファイルをドラッグ＆ドロップ（またはクリックして選択）</div>
 <input type="file" id="file-input" multiple accept=".ini" style="display:none;">
@@ -144,6 +171,9 @@
 <script src="shared/parser.js"></script>
 <script src="shared/table.js"></script>
 <script src="shared/app.js"></script>
+<script src="shared/ini_file_handle_store.js?v=folder-monitor-1"></script>
+<script src="shared/ini_auto_import.js?v=folder-monitor-1"></script>
+<script src="shared/ini_settings.js?v=folder-monitor-1"></script>
 <script src="shared/breeding_plan.js"></script>
 </body>
 </html>

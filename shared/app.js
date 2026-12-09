@@ -2,7 +2,6 @@ const STORAGE_KEY = 'asa_dino_manager_data_v1';
 const BACKUP_FORMAT = 'asa-mydino-manager';
 const BACKUP_VERSION = 1;
 let dinoList = [], selectedSpecies = null, sortKey = 'importedAt', sortAsc = false;
-
 const dropZone = document.getElementById('drop-zone'), fileInput = document.getElementById('file-input');
 const speciesTabsEl = document.getElementById('species-tabs'), tbody = document.querySelector('#dino-table tbody');
 const speciesSearchInput = document.getElementById('species-search');
@@ -182,8 +181,7 @@ function handleFiles(fileList) {
       const parsed = parseIni(e.target.result, file.name);
       if (parsed) {
         lastAdded = parsed.species;
-        const idx = dinoList.findIndex(d => d.id === parsed.id);
-        if (idx > -1) dinoList[idx] = parsed; else dinoList.push(parsed);
+        upsertDinoRecord(parsed);
       }
       if (++loadedCount === files.length) {
         if (lastAdded && !selectedSpecies) selectedSpecies = lastAdded;
@@ -192,6 +190,12 @@ function handleFiles(fileList) {
     };
     reader.readAsText(file);
   });
+}
+
+function upsertDinoRecord(parsed) {
+  const idx = dinoList.findIndex(d => d.id === parsed.id);
+  if (idx > -1) dinoList[idx] = parsed;
+  else dinoList.push(parsed);
 }
 
 document.getElementById('open-traits-btn').addEventListener('click', openTraitsModal);
@@ -205,18 +209,16 @@ importDataInput.addEventListener('change', () => {
   if (file) importDinoBackup(file);
   importDataInput.value = '';
 });
-const toggleHelpButton = document.getElementById('toggle-help-btn');
-if (toggleHelpButton) {
-  toggleHelpButton.addEventListener('click', () => {
-    const box = document.getElementById('help-box');
-    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+const openIniSettingsButton = document.getElementById('open-ini-settings-btn');
+if (openIniSettingsButton) {
+  openIniSettingsButton.addEventListener('click', () => {
+    document.getElementById('ini-settings-dialog').showModal();
   });
 }
-const copyPathButton = document.getElementById('copy-path-btn');
-if (copyPathButton) {
-  copyPathButton.addEventListener('click', () => {
-    navigator.clipboard.writeText(document.getElementById('export-path').textContent);
-    alert('フォルダパスをコピーしました！');
+const closeIniSettingsButton = document.getElementById('close-ini-settings-btn');
+if (closeIniSettingsButton) {
+  closeIniSettingsButton.addEventListener('click', () => {
+    document.getElementById('ini-settings-dialog').close();
   });
 }
 toggleFilterBtn.addEventListener('click', () => {
