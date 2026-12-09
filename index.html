@@ -39,21 +39,8 @@
     <p class="ini-settings-note">上記フォルダ内の「数字の羅列（プレイヤーID）フォルダ」の中に <code>DinoExport_〇〇.ini</code> が保存されています。</p>
   </section>
 
-  <section class="ini-settings-section">
-    <h4>INIファイルの再取り込み</h4>
-    <p id="selected-ini-folder" class="selected-ini-folder">フォルダが選択されていません</p>
-    <div class="ini-settings-actions">
-      <button id="select-ini-folder-btn" class="btn-green" type="button">フォルダを選択</button>
-      <button id="import-selected-ini-btn" type="button" disabled>選択したINIを取り込む</button>
-    </div>
-    <p class="ini-settings-note">選択したフォルダ内とサブフォルダ内の.iniを取り込みます。
-      <br>フォルダ選択時のボタンが「アップロード」になっていますが、ブラウザで読み取るだけで外部にアップロードはしません。
-      <br>「データ削除」で削除した恐竜は一括取り込みでスキップします。
-      <br>選択状態はこのページを開いている間だけ保持されます。</p>
-  </section>
   <p id="ini-settings-status" class="ini-settings-status" role="status" aria-live="polite"></p>
 </dialog>
-<input id="ini-folder-input" type="file" webkitdirectory directory multiple hidden>
 
 <div id="drop-zone">ここにエクスポートした .ini ファイルをドラッグ＆ドロップ（またはクリックして選択）</div>
 <input type="file" id="file-input" multiple accept=".ini" style="display:none;">
@@ -167,7 +154,7 @@
 <script src="shared/parser.js"></script>
 <script src="shared/table.js"></script>
 <script src="shared/app.js"></script>
-<script src="shared/ini_settings.js?v=folder-monitor-1"></script>
+<script src="shared/ini_settings.js?v=1.1.12"></script>
 <script src="shared/breeding_plan.js"></script>
 </body>
 </html>
