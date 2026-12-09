@@ -20,8 +20,6 @@
 .ini-path-row { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 4px; background: #111314; }
 .ini-path-row code { flex: 1; min-width: 0; color: #81c784; overflow-wrap: anywhere; font-size: 12px; }
 .ini-settings-note { color: #aaa; font-size: 12px !important; }
-.selected-ini-folder { overflow-wrap: anywhere; color: #e8e6e3; }
-.ini-settings-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .ini-settings-status { min-height: 1.5em; color: #a5d6a7; font-size: 12px; }
 @media (max-width: 480px) {
   .ini-settings-dialog { padding: 12px; }
