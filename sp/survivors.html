@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10202e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ASA">
+<title>ASA サバイバー管理</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/survivor-manager.css">
+</head>
+<body>
+<div class="survivor-page">
+  <header class="survivor-header">
+    <div>
+      <h1>ASA サバイバー管理 <span id="app-version" class="app-version"></span>
+        <a class="survivor-nav-link" href="index.html">恐竜管理へ戻る</a>
+      </h1>
+    </div>
+    <div class="survivor-page-actions">
+      <button id="export-survivor-data-btn" type="button">書き出し</button>
+      <button id="import-survivor-data-btn" type="button">読み込み</button>
+      <input id="import-survivor-data-input" type="file" accept=".json,application/json" hidden>
+      <button id="add-server-btn" class="server-add-button" type="button">＋ サーバーを追加</button>
+      <button id="add-survivor-btn" class="survivor-add-button" type="button">＋ サバイバーを登録</button>
+      <button id="add-tribe-btn" class="tribe-add-button" type="button" hidden>＋ トライブ追加</button>
+    </div>
+  </header>
+
+  <p id="survivor-status" class="survivor-status" role="status" aria-live="polite"></p>
+
+  <nav class="survivor-view-tabs" role="tablist" aria-label="サバイバー表示切替">
+    <button id="map-tab" class="is-active" type="button" role="tab" aria-selected="true" aria-controls="map-view" data-view="map">マップ</button>
+    <button id="tribe-tab" type="button" role="tab" aria-selected="false" aria-controls="tribe-view" data-view="tribe">トライブ</button>
+  </nav>
+
+  <section class="survivor-roster-area" data-drop-unassigned>
+    <div>
+      <h2 id="survivor-roster-title">転送中・行先未設定</h2>
+      <p id="survivor-roster-description">サーバーに現在いないサバイバーです。サーバーへドラッグすると配置できます。サーバーからここへドラッグすると転送中になります。</p>
+    </div>
+    <div id="survivor-roster" class="survivor-card-list"></div>
+  </section>
+
+  <main id="map-view" class="management-view" role="tabpanel" aria-labelledby="map-tab">
+    <div id="server-groups" class="server-groups"></div>
+  </main>
+  <main id="tribe-view" class="management-view" role="tabpanel" aria-labelledby="tribe-tab" hidden>
+    <div id="tribe-groups" class="tribe-groups"></div>
+  </main>
+</div>
+
+<dialog id="survivor-form-dialog" class="survivor-dialog" aria-labelledby="survivor-form-title">
+  <div class="survivor-dialog-header">
+    <h2 id="survivor-form-title">サバイバーを登録</h2>
+    <button id="close-survivor-form-btn" type="button">閉じる</button>
+  </div>
+  <form id="survivor-form" class="survivor-form">
+    <label for="survivor-name">サバイバー名
+      <input id="survivor-name" name="name" maxlength="60" required autocomplete="off">
+    </label>
+    <label for="survivor-current-level">現在レベル
+      <input id="survivor-current-level" name="currentLevel" type="number" min="1" max="999" step="1" required>
+    </label>
+    <p id="survivor-max-level" class="survivor-max-level">上限レベル: 105</p>
+    <label for="survivor-server">現在いる場所
+      <select id="survivor-server" name="server"></select>
+    </label>
+    <label for="survivor-memo">メモ
+      <textarea id="survivor-memo" name="memo" maxlength="10000" rows="5"></textarea>
+    </label>
+    <p id="survivor-form-error" class="survivor-form-error" role="alert"></p>
+    <div class="survivor-form-actions">
+      <button id="delete-survivor-btn" class="survivor-delete-button" type="button" hidden>削除</button>
+      <button id="cancel-survivor-form-btn" type="button">キャンセル</button>
+      <button class="btn-green" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tribe-form-dialog" class="survivor-dialog" aria-labelledby="tribe-form-title">
+  <div class="survivor-dialog-header">
+    <h2 id="tribe-form-title">トライブ追加</h2>
+    <button id="close-tribe-form-btn" type="button">閉じる</button>
+  </div>
+  <form id="tribe-form" class="survivor-form">
+    <label for="tribe-server">マップ・サーバー
+      <select id="tribe-server" name="server" required></select>
+    </label>
+    <label for="tribe-name">トライブ名
+      <input id="tribe-name" name="name" maxlength="60" required autocomplete="off">
+    </label>
+    <p id="tribe-form-error" class="survivor-form-error" role="alert"></p>
+    <div class="survivor-form-actions">
+      <button id="cancel-tribe-form-btn" type="button">キャンセル</button>
+      <button id="tribe-form-submit-btn" class="btn-green" type="submit">追加</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tribe-member-dialog" class="survivor-dialog" aria-labelledby="tribe-member-title">
+  <div class="survivor-dialog-header">
+    <h2 id="tribe-member-title">トライブにサバイバー追加</h2>
+    <button id="close-tribe-member-btn" type="button">閉じる</button>
+  </div>
+  <form id="tribe-member-form" class="survivor-form">
+    <label for="tribe-member-survivor">サバイバー
+      <select id="tribe-member-survivor" name="survivor" required></select>
+    </label>
+    <p id="tribe-member-error" class="survivor-form-error" role="alert"></p>
+    <div class="survivor-form-actions">
+      <button id="cancel-tribe-member-btn" type="button">キャンセル</button>
+      <button id="tribe-member-submit-btn" class="btn-green" type="submit">追加</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="server-form-dialog" class="survivor-dialog" aria-labelledby="server-form-title">
+  <div class="survivor-dialog-header">
+    <h2 id="server-form-title">サーバーを追加</h2>
+    <button id="close-server-form-btn" type="button">閉じる</button>
+  </div>
+  <form id="server-form" class="survivor-form">
+    <label for="server-map">マップ
+      <select id="server-map" name="map" required></select>
+    </label>
+    <label for="server-number">サーバー番号
+      <input id="server-number" name="number" inputmode="numeric" pattern="[0-9]+" maxlength="20" required autocomplete="off">
+    </label>
+    <p id="server-form-error" class="survivor-form-error" role="alert"></p>
+    <div class="survivor-form-actions">
+      <button id="cancel-server-form-btn" type="button">キャンセル</button>
+      <button id="server-form-submit-btn" class="btn-green" type="submit">追加</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="../shared/version.js?v=2.0.1"></script>
+<script src="../shared/maps.js"></script>
+<script src="../shared/boss_master.js"></script>
+<script src="../shared/level_cap_master.js"></script>
+<script src="../shared/survivor_level_cap.js"></script>
+<script src="../shared/survivor_data.js"></script>
+<script src="../shared/survivor_manager.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(error => console.error('SP版のService Worker登録に失敗しました。', error));
+  });
+}
+</script>
+</body>
+</html>

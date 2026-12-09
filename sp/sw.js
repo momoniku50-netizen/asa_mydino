@@ -1,7 +1,9 @@
-const CACHE_NAME = 'asa-sp-shell-v1.1.12';
+const CACHE_NAME = 'asa-sp-shell-v2.0.1';
 const APP_SHELL = [
   './',
   './index.html',
+  './survivors.html',
+  './survivor-details.html',
   './manifest.webmanifest',
   './ocr.css?v=1.1.0',
   './ocr.js?v=1.1.0',
@@ -12,7 +14,16 @@ const APP_SHELL = [
   './images/status-crop-example.png',
   './images/color-id-crop-example.png',
   '../shared/style.css',
-  '../shared/version.js?v=1.1.12',
+  '../shared/survivor-manager.css',
+  '../shared/survivor_manager.js',
+  '../shared/survivor_data.js',
+  '../shared/survivor_details.js',
+  '../shared/survivor_level_cap.js',
+  '../shared/level_cap_master.js',
+  '../shared/boss_master.js',
+  '../shared/maps.js',
+  '../shared/tek_engram_category.js',
+  '../shared/version.js?v=2.0.1',
   '../shared/colors.js',
   '../shared/colors_ext1.js',
   '../shared/colors_ext2.js',
@@ -55,7 +66,9 @@ self.addEventListener('fetch', event => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match(new URL('./index.html', self.registration.scope)))
+      fetch(request).catch(() =>
+        caches.match(request, { ignoreSearch: true }).then(cached =>
+          cached || caches.match(new URL('./index.html', self.registration.scope))))
     );
     return;
   }

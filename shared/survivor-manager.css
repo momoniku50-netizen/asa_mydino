@@ -1,0 +1,195 @@
+.survivor-page { max-width: 1600px; margin: 0 auto; }
+.survivor-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.survivor-header h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 8px 0 4px; font-size: 24px; }
+.survivor-header p { margin: 0; color: #aaa; font-size: 13px; }
+.survivor-back-link { color: #a5d6a7; font-size: 13px; text-decoration: none; }
+.survivor-back-link:hover { text-decoration: underline; }
+.survivor-status { min-height: 1.5em; margin: 8px 0 12px; color: #a5d6a7; font-size: 13px; }
+.survivor-status.is-error { color: #ff8a80; }
+.survivor-layout { display: grid; grid-template-columns: minmax(210px, 270px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.survivor-sidebar, .survivor-panel, .survivor-summary { border: 1px solid #383c3f; border-radius: 8px; background: #1c1f20; }
+.survivor-sidebar, .survivor-panel { padding: 14px; }
+.survivor-sidebar h2, .survivor-panel h2 { margin: 0 0 10px; font-size: 17px; color: #81c784; }
+.survivor-list { display: grid; gap: 8px; }
+.survivor-list-item { display: grid; width: 100%; gap: 4px; padding: 10px; text-align: left; background: #222628; border-color: #3c4447; }
+.survivor-list-item strong { font-size: 14px; overflow-wrap: anywhere; }
+.survivor-list-item span, .survivor-list-item small { color: #aaa; font-size: 12px; overflow-wrap: anywhere; }
+.survivor-list-item.is-selected { border-color: #4caf50; background: #203326; }
+.survivor-list-item.is-selected strong { color: #a5d6a7; }
+.survivor-list-empty { margin: 8px 0; color: #888; font-size: 13px; }
+.survivor-empty { padding: 48px 20px; border: 1px dashed #454b4d; border-radius: 8px; color: #aaa; text-align: center; }
+.survivor-summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; padding: 14px; }
+.survivor-summary h2 { margin: 0 0 7px; font-size: 21px; overflow-wrap: anywhere; }
+.survivor-location { display: flex; flex-wrap: wrap; gap: 6px; color: #aaa; font-size: 13px; }
+.survivor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.survivor-delete-button { border-color: #663333; background: #3a2020; color: #ffaaa3; }
+.survivor-content-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 14px; align-items: start; }
+.survivor-panel-note { margin: -2px 0 12px; color: #aaa; font-size: 12px; line-height: 1.5; }
+.boss-map-group, .engram-category { margin: 8px 0; border: 1px solid #353b3d; border-radius: 6px; background: #202426; }
+.boss-map-group > summary, .engram-category > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; color: #d7e4e6; cursor: pointer; font-size: 13px; font-weight: bold; }
+.boss-map-group > summary small, .engram-category > summary small { flex: 0 0 auto; color: #9aa4a6; font-size: 11px; font-weight: normal; }
+.boss-map-rows { padding: 0 8px 8px; }
+.boss-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(116px, 150px); gap: 10px; align-items: center; padding: 8px 2px; border-top: 1px solid #303638; }
+.boss-row-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.ascension-badge { padding: 2px 6px; border: 1px solid #806d43; border-radius: 999px; color: #e6ca82; font-size: 10px; white-space: nowrap; }
+.boss-row select { box-sizing: border-box; width: 100%; min-height: 36px; }
+.engram-count { margin: -2px 0 10px; color: #a5d6a7; font-size: 13px; font-weight: bold; }
+.engram-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 150px); gap: 8px; margin-bottom: 10px; }
+.engram-filters input, .engram-filters select { box-sizing: border-box; width: 100%; min-height: 36px; }
+.engram-filters input { padding: 6px 8px; border: 1px solid #444; border-radius: 4px; background: #141617; color: #fff; }
+.engram-category > summary { list-style: none; }
+.engram-category > summary::-webkit-details-marker { display: none; }
+.engram-category > summary::after { flex: 0 0 auto; color: #9aa4a6; content: '▶'; font-size: 11px; }
+.engram-category[open] > summary::after { content: '▼'; }
+.engram-category ul { display: grid; gap: 5px; margin: 0; padding: 0 8px 8px; list-style: none; }
+.engram-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 4px; background: #262a2c; font-size: 12px; }
+.engram-item > span { min-width: 0; overflow-wrap: anywhere; }
+.engram-item small { display: block; margin-top: 3px; color: #879294; font-size: 10px; line-height: 1.4; }
+.engram-state { color: #888; font-size: 11px; white-space: nowrap; }
+.engram-item.is-unlocked { background: #203326; }
+.engram-item.is-unlocked .engram-state { color: #a5d6a7; }
+.survivor-dialog { box-sizing: border-box; width: min(94vw, 520px); max-width: 520px; padding: 16px; border: 1px solid #4caf50; border-radius: 10px; background: #1c1f20; color: #e8e6e3; }
+.survivor-dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+.survivor-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.survivor-dialog-header h2 { margin: 0; color: #81c784; font-size: 18px; }
+.survivor-form { display: grid; gap: 12px; }
+.survivor-form label { display: grid; gap: 5px; color: #ccc; font-size: 13px; }
+.survivor-form input, .survivor-form select { box-sizing: border-box; width: 100%; min-height: 40px; padding: 7px 9px; }
+.survivor-form input, .survivor-form textarea { border: 1px solid #444; border-radius: 4px; background: #141617; color: #fff; }
+.survivor-form textarea { box-sizing: border-box; width: 100%; min-height: 110px; padding: 7px 9px; resize: vertical; font: inherit; }
+.survivor-form-error { min-height: 1.3em; margin: 0; color: #ff8a80; font-size: 12px; }
+.survivor-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+.survivor-max-level { margin: -7px 0 0; color: #a5d6a7; font-size: 13px; font-weight: bold; text-align: right; }
+.survivor-page-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.survivor-page-actions button { min-height: 38px; font-weight: bold; }
+.server-add-button { border-color: #3e7e8a; background: #19363d; color: #b0e8ed; }
+.server-add-button:hover { background: #24515a; }
+.survivor-add-button { border-color: #4caf50; background: #2e7d32; color: #fff; }
+.survivor-add-button:hover { background: #388e3c; }
+.survivor-view-tabs, .survivor-detail-tabs { display: flex; gap: 6px; margin: 10px 0 12px; border-bottom: 1px solid #353b3d; overflow-x: auto; }
+.survivor-view-tabs button, .survivor-detail-tabs button { flex: 0 0 auto; padding: 8px 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: #202426; color: #aeb8ba; font-size: 13px; font-weight: bold; white-space: nowrap; }
+.survivor-view-tabs button:hover, .survivor-detail-tabs button:hover { background: #2a3032; }
+.survivor-view-tabs button.is-active, .survivor-detail-tabs button.is-active { border-color: #34717c; background: #163944; color: #b0e8ed; }
+.survivor-roster-area { display: grid; gap: 10px; margin: 10px 0 18px; padding: 14px; border: 1px dashed #647a80; border-radius: 8px; background: #1b2427; }
+.survivor-roster-area h2 { margin: 0 0 5px; color: #a6d9df; font-size: 16px; }
+.survivor-roster-area p { margin: 0; color: #9da9ab; font-size: 12px; line-height: 1.5; }
+.survivor-card-list, .server-survivors { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; align-items: flex-start; }
+.server-groups { display: grid; gap: 16px; }
+.management-view[hidden], .survivor-detail-panels[hidden] { display: none; }
+.survivor-detail-panels { display: grid; justify-items: start; gap: 14px; }
+#detail-panel-bosses, #detail-panel-engrams { box-sizing: border-box; width: min(100%, 1120px); }
+#detail-panel-level-cap { box-sizing: border-box; width: min(100%, 760px); }
+#detail-panel-tribe { box-sizing: border-box; width: 100%; }
+#detail-panel-memo { box-sizing: border-box; width: 100%; }
+#boss-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 12px; align-items: start; }
+#detail-panel-engrams #engram-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 12px; }
+#detail-panel-engrams .engram-category { min-width: 0; margin: 0; }
+.map-group { min-width: 0; padding: 12px; border: 1px solid #333b3d; border-radius: 8px; background: #191c1e; }
+.map-group > h2 { margin: 0 0 10px; color: #81c784; font-size: 18px; }
+.server-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.server-card { min-width: 0; padding: 10px; border: 1px solid #384447; border-radius: 7px; background: #202729; transition: background .15s, border-color .15s; }
+.server-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+.server-card h3 { margin: 0; color: #c1e7eb; font-size: 14px; }
+.server-card h3 span { color: #8bcbd2; font-size: 12px; }
+.server-empty { width: 100%; margin: 0; padding: 10px 4px; color: #788487; font-size: 12px; text-align: center; }
+.tribe-groups { display: grid; min-width: 0; gap: 14px; }
+.tribe-server-list { display: grid; min-width: 0; gap: 10px; }
+.tribe-server { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border: 1px solid #384447; border-radius: 7px; background: #202729; }
+.tribe-server > h3 { margin: 0 0 8px; color: #c1e7eb; font-size: 14px; }
+.tribe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.tribe-card { min-width: 0; padding: 9px; border: 1px dashed #4a6368; border-radius: 6px; background: #1c2426; transition: background .15s, border-color .15s; }
+.tribe-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+.tribe-heading h4 { min-width: 0; margin: 0; color: #b0e8ed; font-size: 13px; overflow-wrap: anywhere; }
+.tribe-heading-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 5px; }
+.tribe-heading button { flex: 0 0 auto; padding: 4px 8px; border-color: #3e7e8a; background: #19363d; color: #b0e8ed; font-size: 10px; }
+.tribe-heading button:hover { background: #24515a; }
+.tribe-heading button:disabled { cursor: not-allowed; opacity: .5; }
+.tribe-heading .tribe-add-member-button { border-color: #4caf50; background: #263d2d; color: #b8e4bf; }
+.tribe-heading .tribe-add-member-button:hover:not(:disabled) { background: #31523a; }
+.tribe-members { display: flex; flex-wrap: wrap; gap: 7px; min-height: 42px; align-items: flex-start; }
+.tribe-add-button { border-color: #80623f; background: #352a1d; color: #f0c98e; }
+.tribe-add-button:hover { background: #4a3825; }
+.survivor-card { display: grid; min-width: 150px; max-width: 100%; gap: 5px; padding: 9px; border: 1px solid #41504a; border-radius: 6px; background: #222c26; cursor: grab; }
+.survivor-card:active { cursor: grabbing; }
+.survivor-card.is-dragging { opacity: .45; }
+.survivor-card-name { max-width: 240px; overflow-wrap: anywhere; color: #dce9df; font-size: 13px; }
+.survivor-card-location { color: #98a6a0; font-size: 11px; overflow-wrap: anywhere; }
+.survivor-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.survivor-card-actions button, .survivor-detail-link { min-height: 26px; padding: 4px 10px; border: 1px solid #466a50; border-radius: 4px; background: #263d2d; color: #b8e4bf; font: inherit; font-size: 11px; text-align: center; text-decoration: none; }
+.survivor-card-actions button:hover, .survivor-detail-link:hover { background: #31523a; }
+.is-drop-target { border-color: #75dcd4 !important; background-color: #203d40 !important; }
+.survivor-detail-location { margin: 0; color: #aab6b8; font-size: 13px; }
+.survivor-detail-back-link { display: inline-flex; align-items: center; margin-top: 8px; padding: 6px 12px; border: 1px solid #80623f; border-radius: 6px; background: #352a1d; color: #f0c98e; font-size: 12px; font-weight: bold; text-decoration: none; }
+.survivor-detail-back-link:hover { background: #4a3825; }
+.survivor-detail-back-link:focus-visible { outline: 2px solid #f0c98e; outline-offset: 2px; }
+.survivor-detail-levels { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; color: #aaa; font-size: 13px; }
+.survivor-detail-levels strong { color: #e8e6e3; font-size: 15px; }
+.survivor-tribe-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; padding: 12px; border: 1px solid #384447; border-radius: 6px; background: #202729; }
+.survivor-tribe-map { min-width: 0; padding: 11px; border: 1px solid #3e5545; border-radius: 6px; background: #1c2420; }
+.survivor-tribe-map > h3 { margin: 0 0 9px; color: #a5d6a7; font-size: 16px; overflow-wrap: anywhere; }
+.survivor-tribe-server-list { display: grid; gap: 7px; }
+.survivor-tribe-server { min-width: 0; padding: 9px; border-left: 3px solid #3e7e8a; border-radius: 4px; background: #202729; }
+.survivor-tribe-server > h4 { margin: 0 0 6px; color: #b0e8ed; font-size: 13px; }
+.survivor-tribe-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.survivor-tribe-list li { padding: 4px 8px; border: 1px solid #4a6368; border-radius: 4px; color: #d7e4e6; font-size: 12px; overflow-wrap: anywhere; }
+.survivor-memo-label { display: block; margin: 0 0 6px; color: #aaa; font-size: 12px; }
+.survivor-memo-input { box-sizing: border-box; width: 100%; min-height: 240px; padding: 10px; resize: vertical; border: 1px solid #444; border-radius: 5px; background: #141617; color: #e8e6e3; font: inherit; line-height: 1.5; }
+.survivor-memo-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.level-cap-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.level-unlock-item { display: flex; justify-content: flex-start; align-items: center; gap: 8px; padding: 10px; border: 1px solid #353b3d; border-radius: 6px; background: #202426; color: #d7e4e6; font-size: 13px; }
+.level-unlock-item strong { margin-left: 5px; color: #a5d6a7; }
+.level-unlock-item input[type="checkbox"] { width: 18px; height: 18px; margin: 0 0 0 4px; accent-color: #4caf50; }
+.level-unlock-item select { flex: 0 0 auto; min-height: 34px; }
+.level-cap-breakdown { margin: 10px 0 0; padding: 9px; border-left: 3px solid #4caf50; background: #1d2b23; color: #a5d6a7; font-size: 12px; font-weight: bold; }
+.engram-item-button { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border: 0; border-radius: 4px; background: #262a2c; color: #e8e6e3; font-size: 12px; text-align: left; }
+.engram-item-button:hover { background: #343a3c; }
+.engram-item-button > span { min-width: 0; overflow-wrap: anywhere; }
+.engram-item-button.is-unlocked { background: #203326; }
+.engram-item-button.is-unlocked .engram-state { color: #a5d6a7; }
+.engram-boss-dialog { max-height: min(80vh, 680px); overflow-y: auto; }
+.engram-boss-name { margin: -4px 0 10px; color: #a5d6a7; font-weight: bold; }
+.engram-boss-list { display: grid; gap: 6px; }
+.engram-boss-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 9px; border-radius: 5px; background: #262a2c; font-size: 12px; }
+.engram-boss-row > span { overflow-wrap: anywhere; }
+.engram-boss-row strong { color: #e6ca82; white-space: nowrap; }
+.engram-boss-row .difficulty-badge { padding: 3px 7px; border: 1px solid currentColor; border-radius: 999px; font-size: 11px; }
+.engram-boss-row .difficulty-gamma { color: #81c784; }
+.engram-boss-row .difficulty-beta { color: #64b5f6; }
+.engram-boss-row .difficulty-alpha { color: #ff8a80; }
+.engram-boss-row small { color: #999; white-space: nowrap; }
+.engram-boss-row small.is-unlocked { color: #a5d6a7; }
+
+@media (min-width: 641px) {
+  .tribe-grid { display: flex; width: 100%; min-width: 0; flex-wrap: wrap; align-items: flex-start; }
+  .tribe-card { box-sizing: border-box; width: max-content; max-width: 100%; min-width: 0; }
+  .tribe-members { width: 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+  .tribe-members > .survivor-card { flex: 0 0 auto; }
+}
+
+@media (max-width: 900px) {
+  .survivor-content-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  body { margin: 12px; }
+  .survivor-header { flex-direction: column; gap: 10px; }
+  .survivor-page-actions { width: 100%; }
+  .survivor-page-actions button { flex: 1; min-height: 42px; }
+  .server-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .tribe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+  .survivor-card { min-width: min(150px, 100%); }
+  .survivor-layout { grid-template-columns: minmax(0, 1fr); }
+  .survivor-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-height: 220px; overflow-y: auto; }
+  .survivor-summary { align-items: flex-start; flex-direction: column; }
+  .survivor-actions { width: 100%; }
+  .survivor-actions button { flex: 1 1 110px; min-height: 40px; }
+  .survivor-sidebar, .survivor-panel { padding: 11px; }
+  .boss-row { grid-template-columns: minmax(0, 1fr) minmax(105px, 125px); gap: 6px; }
+  .boss-row-name { font-size: 12px; }
+  .engram-filters { grid-template-columns: minmax(0, 1fr); }
+  .engram-filters input, .engram-filters select { min-height: 40px; }
+  .engram-item { grid-template-columns: minmax(0, 1fr) auto; gap: 5px; padding: 8px 6px; }
+  .survivor-dialog { padding: 12px; }
+  .engram-boss-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .engram-boss-row small { grid-column: 1 / -1; }
+}

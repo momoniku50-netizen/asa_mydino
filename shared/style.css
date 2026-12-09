@@ -243,6 +243,9 @@ td.text-center { text-align: center; }
 .maturity-status-button:hover { background: #2e7d32; }
 .header-row > div:last-child { flex-wrap: wrap; }
 .header-row > div:last-child button { min-height: 34px; }
+.survivor-nav-link { box-sizing: border-box; display: inline-flex; height: 18px; min-height: 18px; align-items: center; padding: 1px 9px; border: 1px solid #34717c; border-radius: 999px; background: #163944; color: #9ce7ed; font-size: 10px; font-weight: bold; line-height: 1; text-decoration: none; }
+.survivor-nav-link:hover { background: #20515c; }
+.survivor-nav-link:focus-visible { outline: 2px solid #75dcd4; outline-offset: 2px; }
 .matrix-grid { display: grid; gap: 10px; align-items: start; }
 .matrix-table th { background: #1565c0; color: #fff; padding: 4px 2px; font-size: 11px; cursor: default; }
 .matrix-table th.matrix-unused-th { background: #2a2d2f; color: #666; }

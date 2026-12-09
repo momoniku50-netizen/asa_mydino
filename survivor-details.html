@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10202e">
+<title>サバイバー詳細 - ASA</title>
+<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/survivor-manager.css">
+</head>
+<body>
+<div class="survivor-page">
+  <header class="survivor-header">
+    <div>
+      <h1><span id="survivor-detail-name">サバイバー詳細</span>
+        <span id="app-version" class="app-version"></span>
+      </h1>
+      <p id="survivor-detail-location" class="survivor-detail-location"></p>
+      <a class="survivor-detail-back-link" href="survivors.html">← トップに戻る</a>
+      <p class="survivor-detail-levels">
+        現在レベル <strong id="survivor-current-level">1</strong>
+        <span aria-hidden="true">/</span>
+        上限レベル <strong id="survivor-maximum-level">105</strong>
+      </p>
+    </div>
+  </header>
+  <p id="survivor-status" class="survivor-status" role="status" aria-live="polite"></p>
+  <nav class="survivor-detail-tabs" role="tablist" aria-label="サバイバー詳細表示切替">
+    <button id="detail-tab-bosses" class="is-active" type="button" role="tab" aria-selected="true" aria-controls="detail-panel-bosses" data-detail-tab="bosses">ボス攻略</button>
+    <button id="detail-tab-level-cap" type="button" role="tab" aria-selected="false" aria-controls="detail-panel-level-cap" data-detail-tab="level-cap">レベル上限解放</button>
+    <button id="detail-tab-engrams" type="button" role="tab" aria-selected="false" aria-controls="detail-panel-engrams" data-detail-tab="engrams">エングラム解放</button>
+    <button id="detail-tab-tribe" type="button" role="tab" aria-selected="false" aria-controls="detail-panel-tribe" data-detail-tab="tribe">トライブ</button>
+    <button id="detail-tab-memo" type="button" role="tab" aria-selected="false" aria-controls="detail-panel-memo" data-detail-tab="memo">メモ</button>
+  </nav>
+  <main id="survivor-detail" class="survivor-detail-panels" hidden>
+    <section id="detail-panel-bosses" class="survivor-panel" role="tabpanel" aria-labelledby="detail-tab-bosses">
+      <h2>ボス攻略状況</h2>
+      <p class="survivor-panel-note">各ボスの最高クリア難易度を選択してください。上位難易度のクリアは、下位難易度の報酬も解放済みとして扱います。</p>
+      <div id="boss-list"></div>
+    </section>
+    <section id="detail-panel-level-cap" class="survivor-panel level-cap-panel" role="tabpanel" aria-labelledby="detail-tab-level-cap" hidden>
+      <h2>レベル上限解放</h2>
+      <div id="level-cap-controls" class="level-cap-controls"></div>
+      <p id="level-cap-breakdown" class="level-cap-breakdown"></p>
+    </section>
+    <section id="detail-panel-engrams" class="survivor-panel" role="tabpanel" aria-labelledby="detail-tab-engrams" hidden>
+      <h2>エングラム解放</h2>
+      <p id="engram-count" class="engram-count"></p>
+      <div class="engram-filters">
+        <input id="engram-search" type="search" placeholder="エングラム名で検索" aria-label="エングラム名で検索">
+        <select id="engram-filter" aria-label="エングラムの解放状態">
+          <option value="all">すべて表示</option>
+          <option value="unlocked">解放済みのみ</option>
+          <option value="locked">未解放のみ</option>
+        </select>
+      </div>
+      <div id="engram-categories"></div>
+    </section>
+    <section id="detail-panel-tribe" class="survivor-panel" role="tabpanel" aria-labelledby="detail-tab-tribe" hidden>
+      <h2>トライブ</h2>
+      <div id="survivor-tribe-info" class="survivor-tribe-info"></div>
+    </section>
+    <section id="detail-panel-memo" class="survivor-panel" role="tabpanel" aria-labelledby="detail-tab-memo" hidden>
+      <h2>メモ</h2>
+      <label class="survivor-memo-label" for="survivor-memo-input">自由入力（10000文字以内）</label>
+      <textarea id="survivor-memo-input" class="survivor-memo-input" maxlength="10000" rows="12"></textarea>
+      <div class="survivor-memo-actions">
+        <button id="save-survivor-memo-btn" class="btn-green" type="button">メモを保存</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="engram-boss-dialog" class="survivor-dialog engram-boss-dialog" aria-labelledby="engram-boss-title">
+  <div class="survivor-dialog-header">
+    <h2 id="engram-boss-title">解放できるボス</h2>
+    <button id="close-engram-boss-dialog" type="button">閉じる</button>
+  </div>
+  <p id="engram-boss-name" class="engram-boss-name"></p>
+  <div id="engram-boss-list" class="engram-boss-list"></div>
+</dialog>
+
+<script src="shared/version.js"></script>
+<script src="shared/maps.js"></script>
+<script src="shared/boss_master.js"></script>
+<script src="shared/tek_engram_category.js"></script>
+<script src="shared/level_cap_master.js"></script>
+<script src="shared/survivor_level_cap.js"></script>
+<script src="shared/survivor_data.js"></script>
+<script src="shared/survivor_details.js"></script>
+</body>
+</html>
