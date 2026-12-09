@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asa-sp-shell-v1.1.10';
+const CACHE_NAME = 'asa-sp-shell-v1.1.11';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const APP_SHELL = [
   './images/status-crop-example.png',
   './images/color-id-crop-example.png',
   '../shared/style.css',
-  '../shared/version.js?v=1.1.10',
+  '../shared/version.js?v=1.1.11',
   '../shared/colors.js',
   '../shared/colors_ext1.js',
   '../shared/colors_ext2.js',
