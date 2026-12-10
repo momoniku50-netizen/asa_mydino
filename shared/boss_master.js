@@ -7,9 +7,28 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKの三角土台", "TEKのクォーター天井＆三角天井", "TEKの三角屋根＆斜め屋根"],
-      "beta": ["TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKの階段＆スロープ", "TEKの柵の土台＆支柱", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート", "TEKブーツ"],
-      "alpha": ["TEKヘルメット", "TEKのタレット", "モササウルスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEK土台",
+        "TEKの三角土台",
+        "TEKのクォーター天井＆三角天井",
+        "TEKの三角屋根＆斜め屋根"
+      ],
+      "beta": [
+        "TEKの壁＆ドア枠＆窓枠",
+        "TEKの天井＆ハッチ枠",
+        "TEKの階段＆スロープ",
+        "TEKの傾斜壁",
+        "TEKの柵の土台＆支柱",
+        "TEKのクォーター壁＆手すり",
+        "TEKのハシゴ",
+        "TEKブーツ"
+      ],
+      "alpha": [
+        "TEKヘルメット",
+        "TEKタレット",
+        "モササウルスのTEKサドル"
+      ]
     }
   },
   {
@@ -20,9 +39,24 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKのガントレット", "TEKのドア＆窓", "TEKのトラップドア", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "beta": ["TEKライフル", "TEKジェネレーター", "TEKトラフ", "TEKの巨大門枠", "TEKの巨大扉"],
-      "alpha": ["TEKグレネード", "レックスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKガントレット",
+        "TEKのドア＆窓"
+      ],
+      "beta": [
+        "TEKライフル",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKの巨大セラードア",
+        "TEKの巨大門枠",
+        "TEKの巨大扉"
+      ],
+      "alpha": [
+        "TEKグレネード",
+        "TEKの巨大壁",
+        "レックスのTEKサドル"
+      ]
     }
   },
   {
@@ -33,9 +67,31 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKレギンス", "TEKの巨大ハッチ枠", "TEKの巨大トラップドア", "真空室", "タペヤラのTEKサドル"],
-      "beta": ["TEKチェストピース", "TEKトランスミッター", "TEKフォースフィールド", "真空室（ムーンプール）", "メガロドンのTEKサドル"],
-      "alpha": ["TEKテレポーター（大）", "TEKストレージ", "クローン装置"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKレギンス",
+        "TEKテレポーター（小）",
+        "TEKの巨大門枠",
+        "TEKの巨大扉",
+        "TEKの巨大セラードア",
+        "タペヤラのTEKサドル",
+        "メガロドンのTEKサドル"
+      ],
+      "beta": [
+        "TEK専用ストレージ",
+        "TEKトランスミッター",
+        "TEKフォースフィールド",
+        "TEKテレポーター（中）",
+        "TEKのドア＆窓",
+        "TEKの階段＆スロープ",
+        "TEKの柵の土台＆支柱",
+        "真空室＆ムーンプール"
+      ],
+      "alpha": [
+        "TEKチェストピース",
+        "TEKテレポーター（大）",
+        "クローン装置"
+      ]
     }
   },
   {
@@ -59,9 +115,27 @@ window.BOSS_MASTER = [
     "ascensionGroup": "se_manticore",
     "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKジェネレーター", "TEKトラフ", "TEKのガントレット", "TEKレギンス", "TEKテレポーター（小）"],
-      "beta": ["TEKライフル", "TEKストレージ", "TEKテレポーター（中）", "タペヤラのTEKサドル"],
-      "alpha": ["TEKの剣", "TEKの盾", "TEKグレネード", "レックスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKガントレット",
+        "TEKレギンス",
+        "TEKテレポーター（小）"
+      ],
+      "beta": [
+        "TEKライフル",
+        "TEK専用ストレージ",
+        "TEKテレポーター（中）",
+        "タペヤラのTEKサドル"
+      ],
+      "alpha": [
+        "TEKフォースフィールド",
+        "TEKテレポーター（大）",
+        "クローン装置",
+        "TEKグレネード",
+        "レックスのTEKサドル"
+      ]
     }
   },
   {
@@ -72,9 +146,36 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKのガントレット", "TEKのドア＆窓", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "beta": ["TEKライフル", "TEKジェネレーター", "TEKトラフ", "TEKブーツ", "TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKの巨大門枠", "TEKの巨大扉"],
-      "alpha": ["TEKヘルメット", "TEKのタレット", "TEKグレネード", "レックスのTEKサドル", "モササウルスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEK土台",
+        "TEKガントレット",
+        "TEKのドア＆窓"
+      ],
+      "beta": [
+        "TEKライフル",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKブーツ",
+        "TEKの壁＆ドア枠＆窓枠",
+        "TEKの天井＆ハッチ枠",
+        "TEKのクォーター天井＆三角天井",
+        "TEKの階段＆スロープ",
+        "TEKの傾斜壁",
+        "TEKの柵の土台＆支柱",
+        "TEKのクォーター壁＆手すり",
+        "TEKのハシゴ",
+        "TEKの巨大セラードア",
+        "TEKの巨大門枠",
+        "TEKの巨大扉"
+      ],
+      "alpha": [
+        "TEKヘルメット",
+        "TEKタレット",
+        "TEKグレネード",
+        "レックスのTEKサドル",
+        "モササウルスのTEKサドル"
+      ]
     }
   },
   {
@@ -85,12 +186,34 @@ window.BOSS_MASTER = [
     "ascensionGroup": "ab_rockwell",
     "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "beta": ["TEKライフル", "TEKレギンス", "TEKスリープポッド", "TEKジェネレーター", "TEKトラフ", "ロックドレイクのTEKサドル"],
-      "alpha": ["TEKチェストピース", "TEKレールガン", "TEKテレポーター（大）", "クローン装置"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKガントレット",
+        "TEKレギンス",
+        "TEKスリープポッド",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKテレポーター（小）"
+      ],
+      "beta": [
+        "TEKヘルメット",
+        "TEKチェストピース",
+        "TEKブーツ",
+        "TEKライフル",
+        "TEK専用ストレージ",
+        "TEKテレポーター（中）",
+        "ロックドレイクのTEKサドル"
+      ],
+      "alpha": [
+        "TEKレールガン",
+        "TEKフォースフィールド",
+        "TEKテレポーター（大）",
+        "クローン装置",
+        "レックスのTEKサドル"
+      ]
     }
   },
-  {
+    {
     "id": "ext_desert_titan",
     "mapId": "extinction",
     "name": "デザートタイタン（Desert Titan）",
@@ -98,7 +221,14 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKブーツ", "TEKストレージ", "TEKジェネレーター", "TEKトラフ", "TEKレールガン"],
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKブーツ",
+        "TEK専用ストレージ",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKレールガン"
+      ],
       "beta": [],
       "alpha": []
     }
@@ -111,7 +241,16 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKレギンス", "TEKのガントレット", "TEKの剣", "TEKトランスミッター", "TEKフォースフィールド"],
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKレギンス",
+        "TEKガントレット",
+        "TEKソード",
+        "TEKテレポーター（小）",
+        "TEKテレポーター（中）",
+        "TEKテレポーター（大）",
+        "レックスのTEKサドル"
+      ],
       "beta": [],
       "alpha": []
     }
@@ -124,7 +263,14 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKヘルメット", "TEKチェストピース", "TEKライフル", "TEKの盾", "TEKテレポーター（大）", "クローン装置"],
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKヘルメット",
+        "TEKチェストピース",
+        "TEKライフル",
+        "TEKフォースフィールド",
+        "タペヤラのTEKサドル"
+      ],
       "beta": [],
       "alpha": []
     }
@@ -137,7 +283,7 @@ window.BOSS_MASTER = [
     "ascensionGroup": "ext_king_titan",
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 15 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "MEKの設計図"],
+      "gamma": [],
       "beta": [],
       "alpha": ["ホモ・デウス（アセンション・インプラント変化）"]
     }
@@ -150,9 +296,40 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKのガントレット", "TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠"],
-      "beta": ["TEKライフル", "TEKジェネレーター", "TEKトラフ", "TEKブーツ", "TEKのドア＆窓", "TEKの柵の土台＆支柱", "TEKの巨大門枠", "TEKの巨大扉"],
-      "alpha": ["TEKヘルメット", "TEKグレネード", "TEKのタレット", "TEKの剣", "TEKの盾", "レックスのTEKサドル", "モササウルスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKレギンス",
+        "TEKガントレット",
+        "TEKライト",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKテレポーター（小）",
+        "TEKの巨大門枠",
+        "TEKの巨大扉",
+        "TEKの巨大セラードア",
+        "レックスのTEKサドル",
+        "メガロドンのTEKサドル",
+        "タペヤラのTEKサドル"
+      ],
+      "beta": [
+        "TEKライフル",
+        "TEKソード",
+        "TEK専用ストレージ",
+        "TEKトランスミッター",
+        "TEKフォースフィールド",
+        "TEKテレポーター（中）",
+        "TEKのドア＆窓",
+        "TEKの柵の土台＆支柱",
+        "TEKの階段＆スロープ",
+        "真空室＆ムーンプール"
+      ],
+      "alpha": [
+        "TEKチェストピース",
+        "TEKシールド",
+        "TEKグレネード",
+        "TEKテレポーター（大）",
+        "クローン装置"
+      ]
     }
   },
   {
@@ -163,9 +340,34 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKレギンス", "TEKのガントレット", "メガロドンのTEKサドル", "タペヤラのTEKサドル"],
-      "beta": ["TEKライフル", "TEKチェストピース", "TEKブーツ", "TEKジェネレーター", "TEKトラフ", "TEKトランスミッター", "TEKフォースフィールド"],
-      "alpha": ["TEKヘルメット", "TEKテレポーター（大）", "TEKストレージ", "クローン装置", "レックスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKレギンス",
+        "TEKガントレット",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKテレポーター（小）",
+        "TEKの壁＆ドア枠＆窓枠",
+        "TEKの天井＆ハッチ枠",
+        "TEKの巨大セラードア",
+        "TEKの巨大門枠",
+        "TEKの巨大扉",
+        "メガロドンのTEKサドル",
+        "タペヤラのTEKサドル"
+      ],
+      "beta": [
+        "TEKライフル",
+        "TEKトランスミッター",
+        "TEKフォースフィールド",
+        "真空室＆ムーンプール"
+      ],
+      "alpha": [
+        "TEKチェストピース",
+        "TEKグレネード",
+        "TEKテレポーター（大）",
+        "クローン装置",
+        "レックスのTEKサドル"
+      ]
     }
   },
   {
@@ -176,12 +378,26 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "beta": ["TEKライフル", "TEKジェネレーター", "TEKトラフ", "TEKの巨大門枠", "TEKの巨大扉", "モササウルスのTEKサドル"],
-      "alpha": ["TEKグレネード", "TEKのタレット", "メガロドンのTEKサドル", "真空室"]
+      "gamma": [
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKセンサー",
+        "TEKテレポーター（小）"
+      ],
+      "beta": [
+        "TEKヘルメット",
+        "TEKブーツ",
+        "TEKガントレット",
+        "TEKテレポーター（中）"
+      ],
+      "alpha": [
+        "TEKフォースフィールド",
+        "TEKテレポーター（大）",
+        "TEKグレネードランチャー"
+      ]
     }
   },
-  {
+    {
     "id": "gen1_master_controller",
     "mapId": "genesis_part_1",
     "name": "汚染されたマスターコントローラー（Corrupted Master Controller）",
@@ -189,12 +405,24 @@ window.BOSS_MASTER = [
     "ascensionGroup": "gen1_master_controller",
     "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
     "unlockedEngrams": {
-      "gamma": ["TEKホバースキッフ"],
-      "beta": ["TEKクロー", "TEKショルダーキャノン"],
-      "alpha": ["TEKヘルメット", "TEKチェストピース", "TEKレギンス", "TEKブーツ", "TEKのガントレット", "TEKセンサー"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKクロー",
+        "TEK専用ストレージ",
+        "TEKホバースキッフ"
+      ],
+      "beta": [
+        "TEKレギンス",
+        "TEKショルダーキャノン",
+        "アストロセタスのTEKサドル"
+      ],
+      "alpha": [
+        "TEKチェストピース",
+        "TEKクルーズミサイル"
+      ]
     }
   },
-  {
+    {
     "id": "ast_natrix",
     "mapId": "astraeos",
     "name": "邪悪のヤマカガシ（Natrix the Devious）",
@@ -202,9 +430,28 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKの三角土台", "TEKのクォーター天井＆三角天井"],
-      "beta": ["TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKの柵の土台＆支柱", "TEKブーツ", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "alpha": ["TEKヘルメット", "TEKのタレット", "モササウルスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEK土台",
+        "TEKの三角土台",
+        "TEKのクォーター天井＆三角天井",
+        "TEKの三角屋根＆斜め屋根"
+      ],
+      "beta": [
+        "TEKの壁＆ドア枠＆窓枠",
+        "TEKの天井＆ハッチ枠",
+        "TEKの階段＆スロープ",
+        "TEKの傾斜壁",
+        "TEKの柵の土台＆支柱",
+        "TEKのクォーター壁＆手すり",
+        "TEKのハシゴ",
+        "TEKブーツ"
+      ],
+      "alpha": [
+        "TEKヘルメット",
+        "TEKタレット",
+        "モササウルスのTEKサドル"
+      ]
     }
   },
   {
@@ -215,9 +462,24 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKのガントレット", "TEKのドア＆窓", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "beta": ["TEKライフル", "TEKジェネレーター", "TEKトラフ", "TEKの巨大門枠", "TEKの巨大扉"],
-      "alpha": ["TEKグレネード", "レックスのTEKサドル"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKガントレット",
+        "TEKのドア＆窓"
+      ],
+      "beta": [
+        "TEKライフル",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKの巨大セラードア",
+        "TEKの巨大門枠",
+        "TEKの巨大扉"
+      ],
+      "alpha": [
+        "TEKグレネード",
+        "TEKの巨大壁",
+        "レックスのTEKサドル"
+      ]
     }
   },
   {
@@ -228,9 +490,62 @@ window.BOSS_MASTER = [
     "ascensionGroup": null,
     "ascensionLevels": { "gamma": 0, "beta": 0, "alpha": 0 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKレギンス", "真空室", "タペヤラのTEKサドル"],
-      "beta": ["TEKチェストピース", "TEKのドア＆窓", "TEKの柵の土台＆支柱", "TEKトランスミッター", "TEKフォースフィールド", "メガロドンのTEKサドル"],
-      "alpha": ["TEKテレポーター（大）", "TEKストレージ", "クローン装置"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKレギンス",
+        "TEKテレポーター（小）",
+        "TEKの巨大門枠",
+        "TEKの巨大扉",
+        "TEKの巨大セラードア",
+        "タペヤラのTEKサドル",
+        "メガロドンのTEKサドル"
+      ],
+      "beta": [
+        "TEK専用ストレージ",
+        "TEKトランスミッター",
+        "TEKフォースフィールド",
+        "TEKテレポーター（中）",
+        "TEKのドア＆窓",
+        "TEKの階段＆スロープ",
+        "TEKの柵の土台＆支柱",
+        "真空室＆ムーンプール"
+      ],
+      "alpha": [
+        "TEKチェストピース",
+        "TEKテレポーター（大）",
+        "クローン装置"
+      ]
+    }
+  },
+  {
+    "id": "ast_manticore",
+    "mapId": "astraeos",
+    "name": "マンティコア（Manticore / Astraeos）",
+    "isAscension": true,
+    "ascensionGroup": "se_manticore",
+    "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
+    "unlockedEngrams": {
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKガントレット",
+        "TEKレギンス",
+        "TEKテレポーター（小）"
+      ],
+      "beta": [
+        "TEKライフル",
+        "TEK専用ストレージ",
+        "TEKテレポーター（中）",
+        "タペヤラのTEKサドル"
+      ],
+      "alpha": [
+        "TEKフォースフィールド",
+        "TEKテレポーター（大）",
+        "クローン装置",
+        "TEKグレネード",
+        "レックスのTEKサドル"
+      ]
     }
   },
   {
@@ -241,9 +556,31 @@ window.BOSS_MASTER = [
     "ascensionGroup": "ast_kraken",
     "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
     "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "beta": ["TEKライフル", "TEKレギンス", "TEKスリープポッド", "TEKジェネレーター", "TEKトラフ", "ロックドレイクのTEKサドル"],
-      "alpha": ["TEKチェストピース", "TEKレールガン", "TEKテレポーター（大）", "クローン装置"]
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKガントレット",
+        "TEKレギンス",
+        "TEKスリープポッド",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKテレポーター（小）"
+      ],
+      "beta": [
+        "TEKヘルメット",
+        "TEKチェストピース",
+        "TEKブーツ",
+        "TEKライフル",
+        "TEK専用ストレージ",
+        "TEKテレポーター（中）",
+        "ロックドレイクのTEKサドル"
+      ],
+      "alpha": [
+        "TEKレールガン",
+        "TEKフォースフィールド",
+        "TEKテレポーター（大）",
+        "クローン装置",
+        "レックスのTEKサドル"
+      ]
     }
   },
   {
@@ -251,25 +588,47 @@ window.BOSS_MASTER = [
     "mapId": "astraeos",
     "name": "シャロシス（Shallocis / 水上クラーケン）",
     "isAscension": true,
-    "ascensionGroup": "ast_kraken",
-    "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
-    "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEK土台", "TEKの壁＆ドア枠＆窓枠", "TEKの天井＆ハッチ枠", "TEKの恐竜用ゲート枠", "TEKの恐竜用ゲート"],
-      "beta": ["TEKライフル", "TEKレギンス", "TEKスリープポッド", "TEKジェネレーター", "TEKトラフ", "ロックドレイクのTEKサドル"],
-      "alpha": ["TEKチェストピース", "TEKレールガン", "TEKテレポーター（大）", "クローン装置"]
+"ascensionGroup": "ast_kraken",
+"ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
+"unlockedEngrams": {
+      "gamma": [
+        "TEKレプリケーター",
+        "TEKガントレット",
+        "TEKレギンス",
+        "TEKスリープポッド",
+        "TEKジェネレーター",
+        "TEK餌箱",
+        "TEKテレポーター（小）"
+      ],
+      "beta": [
+        "TEKヘルメット",
+        "TEKチェストピース",
+        "TEKブーツ",
+        "TEKライフル",
+        "TEK専用ストレージ",
+        "TEKテレポーター（中）",
+        "ロックドレイクのTEKサドル"
+      ],
+      "alpha": [
+        "TEKレールガン",
+        "TEKフォースフィールド",
+        "TEKテレポーター（大）",
+        "クローン装置",
+        "レックスのTEKサドル"
+      ]
     }
-  },
-  {
-    "id": "lc_lost_royals",
-    "mapId": "lost_colony",
-    "name": "ロストキング＆ロストクイーン（Lost King + Lost Queen）",
-    "isAscension": true,
-    "ascensionGroup": "lc_lost_royals",
-    "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
-    "unlockedEngrams": {
-      "gamma": ["TEKレプリケーター", "TEKジェネレーター", "TEKトラフ", "TEKのガントレット", "TEKレギンス", "TEKスリープポッド", "TEKテレポーター（小）", "TEKスピア（槍）", "TEK菜園", "ギガデスモドゥスのサドル", "ギガデスモドゥスのプラットフォームサドル"],
-      "beta": ["TEKヘルメット", "TEKチェストピース", "TEKブーツ", "TEKライフル", "TEKストレージ", "TEKテレポーター（中）"],
-      "alpha": ["TEKの盾", "TEKレールガン", "TEKフォースフィールド", "TEKテレポーター（大）", "クローン装置", "レックスのTEKサドル"]
-    }
-  }
+},
+{
+"id": "lc_lost_royals",
+"mapId": "lost_colony",
+"name": "ロストキング＆ロストクイーン（Lost King + Lost Queen）",
+"isAscension": true,
+"ascensionGroup": "lc_lost_royals",
+"ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
+"unlockedEngrams": {
+"gamma": ["TEKレプリケーター", "TEKジェネレーター", "TEK餌箱", "TEKガントレット", "TEKレギンス", "TEKスリープポッド", "TEKテレポーター（小）", "TEKスピア（槍）", "ギガデスモドゥスのサドル", "ギガデスモドゥスのプラットフォームサドル"],
+"beta": ["TEKヘルメット", "TEKチェストピース", "TEKブーツ", "TEKライフル", "TEK専用ストレージ", "TEKテレポーター（中）"],
+"alpha": ["TEKシールド", "TEKレールガン", "TEKフォースフィールド", "TEKテレポーター（大）", "クローン装置", "レックスのTEKサドル"]
+}
+}
 ];

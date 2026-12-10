@@ -7,7 +7,7 @@ window.TEK_ENGRAM_CATEGORY_MASTER = {
         "TEKヘルメット",
         "TEKチェストピース",
         "TEKレギンス",
-        "TEKのガントレット",
+        "TEKガントレット",
         "TEKブーツ"
       ]
     },
@@ -17,14 +17,16 @@ window.TEK_ENGRAM_CATEGORY_MASTER = {
       "items": [
         "TEKライフル",
         "TEKレールガン",
-        "TEKの剣",
+        "TEKソード",
         "TEKスピア（槍）",
         "TEKクロー",
         "TEKショルダーキャノン",
-        "TEKの盾",
+        "TEKシールド",
         "TEKグレネード",
         "TEK双眼鏡",
-        "TEKセンサー"
+        "TEKセンサー",
+        "TEKグレネードランチャー",
+        "TEKクルーズミサイル"
       ]
     },
     {
@@ -38,12 +40,12 @@ window.TEK_ENGRAM_CATEGORY_MASTER = {
         "TEKテレポーター（中）",
         "TEKテレポーター（大）",
         "クローン装置",
-        "TEKストレージ",
-        "TEKトラフ",
+        "TEK専用ストレージ",
+        "TEK餌箱",
         "TEKスリープポッド",
-        "TEK菜園",
-        "TEKのタレット",
-        "TEKフォースフィールド"
+        "TEKタレット",
+        "TEKフォースフィールド",
+        "TEKライト"
       ]
     },
     {
@@ -57,17 +59,16 @@ window.TEK_ENGRAM_CATEGORY_MASTER = {
         "TEKのドア＆窓",
         "TEKの天井＆ハッチ枠",
         "TEKのクォーター天井＆三角天井",
-        "TEKのトラップドア",
-        "TEKの巨大ハッチ枠",
-        "TEKの巨大トラップドア",
+        "TEKの巨大セラードア",
         "TEKの三角屋根＆斜め屋根",
         "TEKの階段＆スロープ",
-        "TEKの恐竜用ゲート枠",
-        "TEKの恐竜用ゲート",
         "TEKの巨大門枠",
         "TEKの巨大扉",
-        "真空室",
-        "真空室（ムーンプール）"
+        "真空室＆ムーンプール",
+        "TEKの傾斜壁",
+        "TEKのクォーター壁＆手すり",
+        "TEKのハシゴ",
+        "TEKの巨大壁"
       ]
     },
     {
@@ -82,7 +83,7 @@ window.TEK_ENGRAM_CATEGORY_MASTER = {
         "ギガデスモドゥスのサドル",
         "ギガデスモドゥスのプラットフォームサドル",
         "TEKホバースキッフ",
-        "MEKの設計図"
+        "アストロセタスのTEKサドル"
       ]
     },
     {

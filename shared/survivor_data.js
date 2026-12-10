@@ -270,6 +270,63 @@
     localStorage.setItem(TRIBE_STORAGE_KEY, JSON.stringify(tribes));
   }
 
+  function deleteServer(serverId) {
+    const current = load();
+    const server = current.servers.find(item => item.id === serverId);
+    if (!server) throw new Error('削除するサーバーが見つかりません。');
+
+    const deletedTribeIds = new Set(
+      current.tribes.filter(tribe => tribe.serverId === serverId).map(tribe => tribe.id)
+    );
+    const affectedSurvivors = current.survivors.filter(survivor =>
+      survivor.serverId === serverId ||
+      survivor.tribeIds.some(tribeId => deletedTribeIds.has(tribeId)));
+    const updated = {
+      servers: current.servers.filter(item => item.id !== serverId),
+      tribes: current.tribes.filter(tribe => tribe.serverId !== serverId),
+      survivors: current.survivors.map(survivor => ({
+        ...survivor,
+        serverId: survivor.serverId === serverId ? null : survivor.serverId,
+        tribeIds: survivor.tribeIds.filter(tribeId => !deletedTribeIds.has(tribeId))
+      }))
+    };
+    validateServers(updated.servers);
+    validateTribes(updated.tribes, updated.servers);
+    validateSurvivors(updated.survivors);
+    validateServerOccupancy(updated.survivors);
+    validateReferences(updated.survivors, updated.servers, updated.tribes);
+    writeAll(updated);
+    return {
+      ...updated,
+      deletedTribeCount: deletedTribeIds.size,
+      affectedSurvivorCount: affectedSurvivors.length
+    };
+  }
+
+  function deleteTribe(tribeId) {
+    const current = load();
+    const tribe = current.tribes.find(item => item.id === tribeId);
+    if (!tribe) throw new Error('削除するトライブが見つかりません。');
+
+    const affectedSurvivors = current.survivors.filter(survivor =>
+      survivor.tribeIds.includes(tribeId));
+    const updated = {
+      servers: current.servers,
+      tribes: current.tribes.filter(item => item.id !== tribeId),
+      survivors: current.survivors.map(survivor => ({
+        ...survivor,
+        tribeIds: survivor.tribeIds.filter(id => id !== tribeId)
+      }))
+    };
+    validateServers(updated.servers);
+    validateTribes(updated.tribes, updated.servers);
+    validateSurvivors(updated.survivors);
+    validateServerOccupancy(updated.survivors);
+    validateReferences(updated.survivors, updated.servers, updated.tribes);
+    writeAll(updated);
+    return { ...updated, affectedSurvivorCount: affectedSurvivors.length };
+  }
+
   function mergeById(existing, incoming) {
     const merged = existing.slice();
     incoming.forEach(record => {
@@ -352,6 +409,8 @@
     saveSurvivors,
     saveServers,
     saveTribes,
+    deleteServer,
+    deleteTribe,
     exportBackup,
     importBackup,
     makeId
