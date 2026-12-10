@@ -86,6 +86,10 @@
             Array.isArray(survivor.levelUnlocks)) {
           throw new Error('レベル上限解放データの形式が正しくありません。');
         }
+        if (survivor.levelUnlocks.bobRecords !== undefined &&
+            typeof survivor.levelUnlocks.bobRecords !== 'boolean') {
+          throw new Error('レベル上限解放データの値が正しくありません。');
+        }
         levelBonuses.forEach(bonus => {
           const value = survivor.levelUnlocks[bonus.id];
           if (value === undefined) return;
@@ -210,13 +214,27 @@
       }
       const survivorData = { ...survivor };
       delete survivorData.tribeId;
+      const levelUnlocks = { ...getDefaultLevelUnlocks(), ...survivor.levelUnlocks };
+      if (survivor.levelUnlocks?.bobRecords !== undefined) {
+        [
+          'bobRecordsScorchedEarth',
+          'bobRecordsAberration',
+          'bobRecordsExtinction'
+        ].forEach(id => {
+          if (survivor.levelUnlocks[id] === undefined) {
+            levelUnlocks[id] = survivor.levelUnlocks.bobRecords;
+          }
+        });
+        delete levelUnlocks.bobRecords;
+        migrated = true;
+      }
       return {
         ...survivorData,
         serverId,
         tribeIds,
         memo: survivor.memo ?? '',
         currentLevel: survivor.currentLevel ?? 1,
-        levelUnlocks: { ...getDefaultLevelUnlocks(), ...survivor.levelUnlocks }
+        levelUnlocks
       };
     });
     validateSurvivors(normalizedSurvivors);

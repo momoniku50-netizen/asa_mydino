@@ -8,10 +8,28 @@ window.LEVEL_CAP_MASTER = {
       bonus: 10
     },
     {
-      id: 'bobRecords',
-      name: 'ボブの記録',
+      id: 'bobRecordsScorchedEarth',
+      name: 'ボブの記録（スコーチドアース）',
       type: 'toggle',
-      bonus: 15
+      bonus: 5
+    },
+    {
+      id: 'bobRecordsAberration',
+      name: 'ボブの記録（アベレーション）',
+      type: 'toggle',
+      bonus: 5
+    },
+    {
+      id: 'bobRecordsExtinction',
+      name: 'ボブの記録（エクスティンクション）',
+      type: 'toggle',
+      bonus: 5
+    },
+    {
+      id: 'bobTales',
+      name: 'ボブのアラト話',
+      type: 'toggle',
+      bonus: 5
     },
     {
       id: 'chibiPetLevel',
