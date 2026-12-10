@@ -758,7 +758,37 @@ function clearTouchDrag() {
   touchDragState.card.draggable = touchDragState.draggable;
   touchDragState.dropTarget?.classList.remove('is-drop-target');
   touchDragState.preview?.remove();
+  cancelAnimationFrame(touchDragState.autoScrollFrame);
   touchDragState = null;
+}
+
+function updateTouchDropTarget(state) {
+  const target = getDropTargetAtPoint(state.clientX, state.clientY);
+  if (target === state.dropTarget) return;
+  state.dropTarget?.classList.remove('is-drop-target');
+  state.dropTarget = target;
+  state.dropTarget?.classList.add('is-drop-target');
+}
+
+function autoScrollDuringTouch(state, timestamp) {
+  if (touchDragState !== state || !state.active) return;
+  if (timestamp - state.lastAutoScrollAt >= 40) {
+    const target = document.elementFromPoint(state.clientX, state.clientY) || state.card;
+    const verticalScrolled = scrollClosestOverflow(
+      target,
+      'y',
+      state.clientX,
+      state.clientY
+    );
+    const delta = getEdgeScrollDelta(state.clientY, 0, window.innerHeight);
+    if (delta && !verticalScrolled) {
+      const step = Math.max(1, Math.ceil(Math.abs(delta) * 0.6));
+      window.scrollBy(0, Math.sign(delta) * step);
+    }
+    updateTouchDropTarget(state);
+    state.lastAutoScrollAt = timestamp;
+  }
+  state.autoScrollFrame = requestAnimationFrame(time => autoScrollDuringTouch(state, time));
 }
 
 document.addEventListener('touchstart', event => {
@@ -775,11 +805,15 @@ document.addEventListener('touchstart', event => {
     startY: touch.clientY,
     offsetX: touch.clientX - rect.left,
     offsetY: touch.clientY - rect.top,
+    clientX: touch.clientX,
+    clientY: touch.clientY,
     draggable: card.draggable,
     active: false,
     timer: null,
     preview: null,
-    dropTarget: null
+    dropTarget: null,
+    autoScrollFrame: null,
+    lastAutoScrollAt: 0
   };
   card.draggable = false;
   state.timer = setTimeout(() => {
@@ -793,6 +827,7 @@ document.addEventListener('touchstart', event => {
     state.preview.style.left = `${state.startX - state.offsetX}px`;
     state.preview.style.top = `${state.startY - state.offsetY}px`;
     document.body.appendChild(state.preview);
+    state.autoScrollFrame = requestAnimationFrame(time => autoScrollDuringTouch(state, time));
   }, 450);
   touchDragState = state;
 }, { passive: true });
@@ -811,14 +846,11 @@ document.addEventListener('touchmove', event => {
   }
 
   event.preventDefault();
+  state.clientX = touch.clientX;
+  state.clientY = touch.clientY;
   state.preview.style.left = `${touch.clientX - state.offsetX}px`;
   state.preview.style.top = `${touch.clientY - state.offsetY}px`;
-  const target = getDropTargetAtPoint(touch.clientX, touch.clientY);
-  if (target !== state.dropTarget) {
-    state.dropTarget?.classList.remove('is-drop-target');
-    state.dropTarget = target;
-    state.dropTarget?.classList.add('is-drop-target');
-  }
+  updateTouchDropTarget(state);
 }, { passive: false });
 
 document.addEventListener('touchend', event => {
