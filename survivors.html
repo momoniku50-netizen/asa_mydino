@@ -29,6 +29,7 @@
   <p id="survivor-status" class="survivor-status" role="status" aria-live="polite"></p>
 
   <nav class="survivor-view-tabs" role="tablist" aria-label="サバイバー表示切替">
+    <button id="survivors-tab" type="button" role="tab" aria-selected="false" aria-controls="survivors-view" data-view="survivors">サバイバー</button>
     <button id="map-tab" class="is-active" type="button" role="tab" aria-selected="true" aria-controls="map-view" data-view="map">マップ</button>
     <button id="tribe-tab" type="button" role="tab" aria-selected="false" aria-controls="tribe-view" data-view="tribe">トライブ</button>
   </nav>
@@ -41,6 +42,12 @@
     <div id="survivor-roster" class="survivor-card-list"></div>
   </section>
 
+  <main id="survivors-view" class="management-view" role="tabpanel" aria-labelledby="survivors-tab" hidden>
+    <section class="survivor-directory-area">
+      <h2>サバイバー一覧</h2>
+      <div id="survivor-directory" class="survivor-directory"></div>
+    </section>
+  </main>
   <main id="map-view" class="management-view" role="tabpanel" aria-labelledby="map-tab">
     <div id="server-groups" class="server-groups"></div>
   </main>

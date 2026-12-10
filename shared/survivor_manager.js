@@ -3,6 +3,7 @@ const serversElement = document.getElementById('server-groups');
 const tribeGroupsElement = document.getElementById('tribe-groups');
 const survivorRoster = document.getElementById('survivor-roster');
 const survivorRosterArea = document.querySelector('.survivor-roster-area');
+const survivorDirectory = document.getElementById('survivor-directory');
 const survivorRosterTitle = document.getElementById('survivor-roster-title');
 const survivorRosterDescription = document.getElementById('survivor-roster-description');
 const survivorStatus = document.getElementById('survivor-status');
@@ -51,6 +52,7 @@ let editingTribeId = null;
 let draggedSurvivorId = null;
 let addingMemberTribeId = null;
 let addingMemberServerId = null;
+let touchDragState = null;
 let activeView = 'map';
 
 function escapeHtml(value) {
@@ -68,7 +70,13 @@ function getMapName(mapId) {
   return maps.find(map => map.id === mapId)?.nameJa || `未登録のマップ (${mapId})`;
 }
 
-function makeSurvivorCard(survivor, showLocation = true, tribeId = null, allowTransfer = false) {
+function makeSurvivorCard(
+  survivor,
+  showLocation = true,
+  tribeId = null,
+  allowTransfer = false,
+  allowDelete = false
+) {
   const server = servers.find(item => item.id === survivor.serverId);
   const location = server
     ? `${getMapName(server.mapId)} / サーバー ${server.serverNumber}`
@@ -81,9 +89,16 @@ function makeSurvivorCard(survivor, showLocation = true, tribeId = null, allowTr
         <button type="button" data-action="edit" data-survivor-id="${escapeHtml(survivor.id)}">編集</button>
         ${allowTransfer ? `<button class="survivor-transfer-button" type="button" data-action="transfer" data-survivor-id="${escapeHtml(survivor.id)}">転送</button>` : ''}
         ${tribeId ? `<button type="button" data-action="remove-tribe-member" data-survivor-id="${escapeHtml(survivor.id)}" data-tribe-id="${escapeHtml(tribeId)}">脱退</button>` : ''}
+        ${allowDelete ? `<button class="survivor-card-delete-button" type="button" data-action="delete-survivor" data-survivor-id="${escapeHtml(survivor.id)}">削除</button>` : ''}
         <a class="survivor-detail-link" href="survivor-details.html?id=${encodeURIComponent(survivor.id)}">詳細</a>
       </div>
     </article>`;
+}
+
+function renderSurvivorDirectory() {
+  survivorDirectory.innerHTML = survivors.length
+    ? survivors.map(survivor => makeSurvivorCard(survivor, true, null, false, true)).join('')
+    : '<p class="survivor-list-empty">登録したサバイバーはありません。</p>';
 }
 
 function renderRoster() {
@@ -105,6 +120,7 @@ function renderRoster() {
 
 function render() {
   renderRoster();
+  renderSurvivorDirectory();
   const orderedMaps = maps.slice().sort((a, b) => a.sortOrder - b.sortOrder);
   const groups = orderedMaps.map(map => {
     const mapServers = servers.filter(server => server.mapId === map.id)
@@ -185,15 +201,21 @@ function render() {
 
 function updateActiveView() {
   const mapView = activeView === 'map';
+  const tribeView = activeView === 'tribe';
+  const survivorView = activeView === 'survivors';
+  document.getElementById('survivors-view').hidden = !survivorView;
   document.getElementById('map-view').hidden = !mapView;
-  document.getElementById('tribe-view').hidden = mapView;
+  document.getElementById('tribe-view').hidden = !tribeView;
+  survivorRosterArea.hidden = survivorView;
+  document.getElementById('survivors-tab').setAttribute('aria-selected', String(survivorView));
   document.getElementById('map-tab').setAttribute('aria-selected', String(mapView));
-  document.getElementById('tribe-tab').setAttribute('aria-selected', String(!mapView));
+  document.getElementById('tribe-tab').setAttribute('aria-selected', String(tribeView));
+  document.getElementById('survivors-tab').classList.toggle('is-active', survivorView);
   document.getElementById('map-tab').classList.toggle('is-active', mapView);
-  document.getElementById('tribe-tab').classList.toggle('is-active', !mapView);
+  document.getElementById('tribe-tab').classList.toggle('is-active', tribeView);
   addServerButton.hidden = !mapView;
-  addSurvivorButton.hidden = !mapView;
-  addTribeButton.hidden = mapView;
+  addSurvivorButton.hidden = tribeView;
+  addTribeButton.hidden = !tribeView;
   addTribeButton.disabled = !servers.length;
 }
 
@@ -431,6 +453,23 @@ function loadData() {
   }
 }
 
+function deleteSurvivor(survivorId, fromEditDialog = false) {
+  const survivor = survivors.find(item => item.id === survivorId);
+  if (!survivor || !window.confirm(`「${survivor.name}」を削除しますか？`)) return;
+  const updated = survivors.filter(item => item.id !== survivor.id);
+  try {
+    SurvivorData.saveSurvivors(updated);
+    survivors = updated;
+    if (fromEditDialog && survivorFormDialog.open) survivorFormDialog.close();
+    setStatus('サバイバーを削除しました。');
+    render();
+  } catch (error) {
+    const message = `サバイバーデータを保存できませんでした: ${error.message}`;
+    if (fromEditDialog) survivorFormError.textContent = message;
+    else setStatus(message, true);
+  }
+}
+
 addSurvivorButton.addEventListener('click', () => openSurvivorForm());
 addServerButton.addEventListener('click', () => {
   openServerForm();
@@ -533,18 +572,7 @@ survivorForm.addEventListener('submit', event => {
 });
 
 survivorDeleteButton.addEventListener('click', () => {
-  const survivor = survivors.find(item => item.id === editingSurvivorId);
-  if (!survivor || !window.confirm(`「${survivor.name}」を削除しますか？`)) return;
-  const updated = survivors.filter(item => item.id !== survivor.id);
-  try {
-    SurvivorData.saveSurvivors(updated);
-    survivors = updated;
-    survivorFormDialog.close();
-    setStatus('サバイバーを削除しました。');
-    render();
-  } catch (error) {
-    survivorFormError.textContent = `サバイバーデータを保存できませんでした: ${error.message}`;
-  }
+  deleteSurvivor(editingSurvivorId, true);
 });
 
 serverForm.addEventListener('submit', event => {
@@ -650,6 +678,11 @@ serverMemberForm.addEventListener('submit', event => {
 });
 
 document.addEventListener('click', event => {
+  const deleteSurvivorButton = event.target.closest('[data-action="delete-survivor"]');
+  if (deleteSurvivorButton) {
+    deleteSurvivor(deleteSurvivorButton.dataset.survivorId);
+    return;
+  }
   const transferButton = event.target.closest('[data-action="transfer"]');
   if (transferButton) {
     setSurvivorLocation(transferButton.dataset.survivorId, null);
@@ -702,7 +735,116 @@ document.addEventListener('click', event => {
   if (survivor) openSurvivorForm(survivor);
 });
 
+function getDropTargetAtPoint(x, y) {
+  const element = document.elementFromPoint(x, y);
+  return element?.closest('[data-drop-tribe-id], [data-drop-server-id], [data-drop-unassigned]') || null;
+}
+
+function dropSurvivorOnTarget(survivorId, target) {
+  if (!target) return;
+  if (target.dataset.dropTribeId) {
+    setSurvivorTribe(survivorId, target.dataset.dropTribeId);
+  } else if (target.hasAttribute('data-drop-unassigned')) {
+    setSurvivorLocation(survivorId, null);
+  } else if (target.dataset.dropServerId) {
+    setSurvivorLocation(survivorId, target.dataset.dropServerId);
+  }
+}
+
+function clearTouchDrag() {
+  if (!touchDragState) return;
+  clearTimeout(touchDragState.timer);
+  touchDragState.card.classList.remove('is-touch-dragging');
+  touchDragState.card.draggable = touchDragState.draggable;
+  touchDragState.dropTarget?.classList.remove('is-drop-target');
+  touchDragState.preview?.remove();
+  touchDragState = null;
+}
+
+document.addEventListener('touchstart', event => {
+  if (touchDragState || activeView === 'survivors') return;
+  const card = event.target.closest('.survivor-card');
+  if (!card || event.target.closest('button, a')) return;
+  const touch = event.changedTouches[0];
+  if (!touch) return;
+  const rect = card.getBoundingClientRect();
+  const state = {
+    card,
+    identifier: touch.identifier,
+    startX: touch.clientX,
+    startY: touch.clientY,
+    offsetX: touch.clientX - rect.left,
+    offsetY: touch.clientY - rect.top,
+    draggable: card.draggable,
+    active: false,
+    timer: null,
+    preview: null,
+    dropTarget: null
+  };
+  card.draggable = false;
+  state.timer = setTimeout(() => {
+    if (touchDragState !== state) return;
+    state.active = true;
+    state.card.classList.add('is-touch-dragging');
+    state.preview = state.card.cloneNode(true);
+    state.preview.classList.add('survivor-touch-preview');
+    state.preview.removeAttribute('draggable');
+    state.preview.style.width = `${rect.width}px`;
+    state.preview.style.left = `${state.startX - state.offsetX}px`;
+    state.preview.style.top = `${state.startY - state.offsetY}px`;
+    document.body.appendChild(state.preview);
+  }, 450);
+  touchDragState = state;
+}, { passive: true });
+
+document.addEventListener('touchmove', event => {
+  const state = touchDragState;
+  if (!state) return;
+  const touch = Array.from(event.changedTouches)
+    .find(item => item.identifier === state.identifier);
+  if (!touch) return;
+  if (!state.active) {
+    if (Math.hypot(touch.clientX - state.startX, touch.clientY - state.startY) > 10) {
+      clearTouchDrag();
+    }
+    return;
+  }
+
+  event.preventDefault();
+  state.preview.style.left = `${touch.clientX - state.offsetX}px`;
+  state.preview.style.top = `${touch.clientY - state.offsetY}px`;
+  const target = getDropTargetAtPoint(touch.clientX, touch.clientY);
+  if (target !== state.dropTarget) {
+    state.dropTarget?.classList.remove('is-drop-target');
+    state.dropTarget = target;
+    state.dropTarget?.classList.add('is-drop-target');
+  }
+}, { passive: false });
+
+document.addEventListener('touchend', event => {
+  const state = touchDragState;
+  if (!state) return;
+  const touch = Array.from(event.changedTouches)
+    .find(item => item.identifier === state.identifier);
+  if (!touch) return;
+  if (state.active) {
+    event.preventDefault();
+    const target = getDropTargetAtPoint(touch.clientX, touch.clientY);
+    dropSurvivorOnTarget(state.card.dataset.survivorId, target);
+  }
+  clearTouchDrag();
+}, { passive: false });
+
+document.addEventListener('touchcancel', clearTouchDrag);
+document.addEventListener('contextmenu', event => {
+  if (touchDragState?.active) event.preventDefault();
+});
+
 document.addEventListener('dragstart', event => {
+  if (touchDragState) {
+    event.preventDefault();
+    return;
+  }
   const card = event.target.closest('.survivor-card');
   if (!card) return;
   draggedSurvivorId = card.dataset.survivorId;
@@ -785,13 +927,7 @@ document.addEventListener('drop', event => {
   if (!target) return;
   event.preventDefault();
   const survivorId = event.dataTransfer.getData('text/plain') || draggedSurvivorId;
-  if (survivorId && target.dataset.dropTribeId) {
-    setSurvivorTribe(survivorId, target.dataset.dropTribeId);
-  } else if (survivorId && target.hasAttribute('data-drop-unassigned')) {
-    setSurvivorLocation(survivorId, null);
-  } else if (survivorId) {
-    setSurvivorLocation(survivorId, target.dataset.dropServerId || null);
-  }
+  if (survivorId) dropSurvivorOnTarget(survivorId, target);
   target.classList.remove('is-drop-target');
 });
 
