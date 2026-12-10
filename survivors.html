@@ -114,6 +114,23 @@
   </form>
 </dialog>
 
+<dialog id="server-member-dialog" class="survivor-dialog" aria-labelledby="server-member-title">
+  <div class="survivor-dialog-header">
+    <h2 id="server-member-title">サーバーにサバイバー追加</h2>
+    <button id="close-server-member-btn" type="button">閉じる</button>
+  </div>
+  <form id="server-member-form" class="survivor-form">
+    <label for="server-member-survivor">転送中エリアのサバイバー
+      <select id="server-member-survivor" name="survivor" required></select>
+    </label>
+    <p id="server-member-error" class="survivor-form-error" role="alert"></p>
+    <div class="survivor-form-actions">
+      <button id="cancel-server-member-btn" type="button">キャンセル</button>
+      <button id="server-member-submit-btn" class="btn-green" type="submit">追加</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="server-form-dialog" class="survivor-dialog" aria-labelledby="server-form-title">
   <div class="survivor-dialog-header">
     <h2 id="server-form-title">サーバーを追加</h2>

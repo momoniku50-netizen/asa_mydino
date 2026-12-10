@@ -88,9 +88,18 @@
 .map-group > h2 { margin: 0 0 10px; color: #81c784; font-size: 18px; }
 .server-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .server-card { min-width: 0; padding: 10px; border: 1px solid #384447; border-radius: 7px; background: #202729; transition: background .15s, border-color .15s; }
-.server-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+.server-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
 .server-card h3 { margin: 0; color: #c1e7eb; font-size: 14px; }
 .server-card h3 span { color: #8bcbd2; font-size: 12px; }
+.server-heading-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.server-heading-actions button { min-height: 28px; padding: 3px 7px; font-size: 10px; white-space: nowrap; }
+.server-delete-button { border-color: #663333; background: #3a2020; color: #ffaaa3; }
+.server-delete-button:hover { background: #512929; }
+.server-add-member-button { border-color: #3e7e8a; background: #19363d; color: #b0e8ed; }
+.server-add-member-button:hover:not(:disabled) { background: #24515a; }
+.server-add-member-button:disabled { cursor: not-allowed; opacity: .5; }
+.server-edit-button { border-color: #80623f; background: #352a1d; color: #f0c98e; }
+.server-edit-button:hover { background: #4a3825; }
 .server-empty { width: 100%; margin: 0; padding: 10px 4px; color: #788487; font-size: 12px; text-align: center; }
 .tribe-groups { display: grid; min-width: 0; gap: 14px; }
 .tribe-server-list { display: grid; min-width: 0; gap: 10px; }
@@ -106,16 +115,18 @@
 .tribe-heading button:disabled { cursor: not-allowed; opacity: .5; }
 .tribe-heading .tribe-add-member-button { border-color: #4caf50; background: #263d2d; color: #b8e4bf; }
 .tribe-heading .tribe-add-member-button:hover:not(:disabled) { background: #31523a; }
+.tribe-heading .tribe-delete-button { border-color: #663333; background: #3a2020; color: #ffaaa3; }
+.tribe-heading .tribe-delete-button:hover { background: #512929; }
 .tribe-members { display: flex; flex-wrap: wrap; gap: 7px; min-height: 42px; align-items: flex-start; }
 .tribe-add-button { border-color: #80623f; background: #352a1d; color: #f0c98e; }
 .tribe-add-button:hover { background: #4a3825; }
-.survivor-card { display: grid; min-width: 150px; max-width: 100%; gap: 5px; padding: 9px; border: 1px solid #41504a; border-radius: 6px; background: #222c26; cursor: grab; }
+.survivor-card { display: grid; min-width: 130px; max-width: 100%; gap: 4px; padding: 7px; border: 1px solid #41504a; border-radius: 6px; background: #222c26; cursor: grab; }
 .survivor-card:active { cursor: grabbing; }
 .survivor-card.is-dragging { opacity: .45; }
 .survivor-card-name { max-width: 240px; overflow-wrap: anywhere; color: #dce9df; font-size: 13px; }
 .survivor-card-location { color: #98a6a0; font-size: 11px; overflow-wrap: anywhere; }
-.survivor-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-.survivor-card-actions button, .survivor-detail-link { min-height: 26px; padding: 4px 10px; border: 1px solid #466a50; border-radius: 4px; background: #263d2d; color: #b8e4bf; font: inherit; font-size: 11px; text-align: center; text-decoration: none; }
+.survivor-card-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
+.survivor-card-actions button, .survivor-detail-link { display: inline-flex; box-sizing: border-box; min-height: 22px; align-items: center; justify-content: center; padding: 2px 6px; border: 1px solid #466a50; border-radius: 4px; background: #263d2d; color: #b8e4bf; font: inherit; font-size: 10px; text-align: center; text-decoration: none; }
 .survivor-card-actions button:hover, .survivor-detail-link:hover { background: #31523a; }
 .is-drop-target { border-color: #75dcd4 !important; background-color: #203d40 !important; }
 .survivor-detail-location { margin: 0; color: #aab6b8; font-size: 13px; }
@@ -170,6 +181,10 @@
   .survivor-content-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (min-width: 901px) {
+  .server-groups, .tribe-groups { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+}
+
 @media (max-width: 640px) {
   body { margin: 12px; }
   .survivor-header { flex-direction: column; gap: 10px; }
@@ -177,7 +192,7 @@
   .survivor-page-actions button { flex: 1; min-height: 42px; }
   .server-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
   .tribe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
-  .survivor-card { min-width: min(150px, 100%); }
+  .survivor-card { min-width: min(130px, 100%); }
   .survivor-layout { grid-template-columns: minmax(0, 1fr); }
   .survivor-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-height: 220px; overflow-y: auto; }
   .survivor-summary { align-items: flex-start; flex-direction: column; }

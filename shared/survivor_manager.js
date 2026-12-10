@@ -13,6 +13,10 @@ const survivorFormError = document.getElementById('survivor-form-error');
 const serverFormDialog = document.getElementById('server-form-dialog');
 const serverForm = document.getElementById('server-form');
 const serverFormError = document.getElementById('server-form-error');
+const serverMemberDialog = document.getElementById('server-member-dialog');
+const serverMemberForm = document.getElementById('server-member-form');
+const serverMemberSelect = document.getElementById('server-member-survivor');
+const serverMemberError = document.getElementById('server-member-error');
 const survivorNameInput = document.getElementById('survivor-name');
 const survivorCurrentLevelInput = document.getElementById('survivor-current-level');
 const survivorMaxLevelLabel = document.getElementById('survivor-max-level');
@@ -42,9 +46,11 @@ let servers = [];
 let survivors = [];
 let tribes = [];
 let editingSurvivorId = null;
+let editingServerId = null;
 let editingTribeId = null;
 let draggedSurvivorId = null;
 let addingMemberTribeId = null;
+let addingMemberServerId = null;
 let activeView = 'map';
 
 function escapeHtml(value) {
@@ -62,7 +68,7 @@ function getMapName(mapId) {
   return maps.find(map => map.id === mapId)?.nameJa || `未登録のマップ (${mapId})`;
 }
 
-function makeSurvivorCard(survivor, showLocation = true, tribeId = null) {
+function makeSurvivorCard(survivor, showLocation = true, tribeId = null, allowTransfer = false) {
   const server = servers.find(item => item.id === survivor.serverId);
   const location = server
     ? `${getMapName(server.mapId)} / サーバー ${server.serverNumber}`
@@ -73,7 +79,8 @@ function makeSurvivorCard(survivor, showLocation = true, tribeId = null) {
       ${showLocation ? `<span class="survivor-card-location">${escapeHtml(location)}</span>` : ''}
       <div class="survivor-card-actions">
         <button type="button" data-action="edit" data-survivor-id="${escapeHtml(survivor.id)}">編集</button>
-        ${tribeId ? `<button type="button" data-action="remove-tribe-member" data-survivor-id="${escapeHtml(survivor.id)}" data-tribe-id="${escapeHtml(tribeId)}">所属解除</button>` : ''}
+        ${allowTransfer ? `<button class="survivor-transfer-button" type="button" data-action="transfer" data-survivor-id="${escapeHtml(survivor.id)}">転送</button>` : ''}
+        ${tribeId ? `<button type="button" data-action="remove-tribe-member" data-survivor-id="${escapeHtml(survivor.id)}" data-tribe-id="${escapeHtml(tribeId)}">脱退</button>` : ''}
         <a class="survivor-detail-link" href="survivor-details.html?id=${encodeURIComponent(survivor.id)}">詳細</a>
       </div>
     </article>`;
@@ -109,10 +116,15 @@ function render() {
         <section class="server-card" data-drop-server-id="${escapeHtml(server.id)}">
           <div class="server-heading">
             <h3>サーバー ${escapeHtml(server.serverNumber)}</h3>
+            <div class="server-heading-actions">
+              <button class="server-add-member-button" type="button" data-action="add-server-member" data-server-id="${escapeHtml(server.id)}"${residents.length || !survivors.some(survivor => !survivor.serverId) ? ' disabled' : ''}>サバイバー追加</button>
+              <button class="server-edit-button" type="button" data-action="edit-server" data-server-id="${escapeHtml(server.id)}" aria-label="${escapeHtml(map.nameJa)} サーバー ${escapeHtml(server.serverNumber)}を編集">編集</button>
+              <button class="server-delete-button" type="button" data-action="delete-server" data-server-id="${escapeHtml(server.id)}" aria-label="${escapeHtml(map.nameJa)} サーバー ${escapeHtml(server.serverNumber)}を削除">削除</button>
+            </div>
           </div>
           <div class="server-survivors">
             ${residents.length
-              ? residents.map(survivor => makeSurvivorCard(survivor, false)).join('')
+              ? residents.map(survivor => makeSurvivorCard(survivor, false, null, true)).join('')
               : '<p class="server-empty">ここにサバイバーをドラッグ</p>'}
           </div>
         </section>`;
@@ -142,7 +154,8 @@ function render() {
               <h4>${escapeHtml(tribe.name)}</h4>
               <div class="tribe-heading-actions">
                 <button class="tribe-add-member-button" type="button" data-action="add-tribe-member" data-tribe-id="${escapeHtml(tribe.id)}"${availableSurvivorCount ? '' : ' disabled'}>＋ サバイバー追加</button>
-              <button type="button" data-action="edit-tribe" data-tribe-id="${escapeHtml(tribe.id)}">編集</button>
+                <button type="button" data-action="edit-tribe" data-tribe-id="${escapeHtml(tribe.id)}">編集</button>
+                <button class="tribe-delete-button" type="button" data-action="delete-tribe" data-tribe-id="${escapeHtml(tribe.id)}">削除</button>
               </div>
             </div>
             <div class="tribe-members">
@@ -200,13 +213,11 @@ function populateServerOptions(selectedId = null, excludedSurvivorId = null) {
 }
 
 function populateTribeServerOptions(selectedServerId = null) {
-  const options = maps.slice().sort((a, b) => a.sortOrder - b.sortOrder).map(map => {
-    const serverOptions = servers.filter(server => server.mapId === map.id)
+  const options = maps.slice().sort((a, b) => a.sortOrder - b.sortOrder).flatMap(map =>
+    servers.filter(server => server.mapId === map.id)
       .sort((a, b) => a.serverNumber.localeCompare(b.serverNumber, 'ja', { numeric: true }))
-      .map(server => `<option value="${escapeHtml(server.id)}">サーバー ${escapeHtml(server.serverNumber)}</option>`)
-      .join('');
-    return serverOptions ? `<optgroup label="${escapeHtml(map.nameJa)}">${serverOptions}</optgroup>` : '';
-  }).join('');
+      .map(server => `<option value="${escapeHtml(server.id)}">${escapeHtml(map.nameJa)} / サーバー ${escapeHtml(server.serverNumber)}</option>`)
+  ).join('');
   tribeServerInput.innerHTML = options;
   tribeServerInput.value = selectedServerId || tribeServerInput.options[0]?.value || '';
 }
@@ -230,13 +241,15 @@ function openSurvivorForm(survivor = null) {
   survivorNameInput.focus();
 }
 
-function openServerForm() {
+function openServerForm(server = null) {
+  editingServerId = server?.id || null;
   serverForm.reset();
   serverFormError.textContent = '';
-  document.getElementById('server-form-title').textContent = 'サーバーを追加';
-  document.getElementById('server-form-submit-btn').textContent = '追加';
-  serverMapInput.value = maps[0]?.id || '';
-  serverNumberInput.value = '';
+  document.getElementById('server-form-title').textContent = server ? 'サーバー番号を編集' : 'サーバーを追加';
+  document.getElementById('server-form-submit-btn').textContent = server ? '保存' : '追加';
+  serverMapInput.disabled = Boolean(server);
+  serverMapInput.value = server?.mapId || maps[0]?.id || '';
+  serverNumberInput.value = server?.serverNumber || '';
   serverFormDialog.showModal();
   serverNumberInput.focus();
 }
@@ -279,14 +292,38 @@ function openTribeMemberDialog(tribeId) {
   if (availableSurvivors.length) tribeMemberSelect.focus();
 }
 
+function openServerMemberDialog(serverId) {
+  const server = servers.find(item => item.id === serverId);
+  if (!server) return;
+  addingMemberServerId = server.id;
+  serverMemberForm.reset();
+  serverMemberError.textContent = '';
+  document.getElementById('server-member-title').textContent =
+    `${getMapName(server.mapId)} / サーバー ${server.serverNumber}に追加`;
+  const availableSurvivors = survivors.filter(survivor => !survivor.serverId);
+  serverMemberSelect.innerHTML = availableSurvivors.map(survivor =>
+    `<option value="${escapeHtml(survivor.id)}">${escapeHtml(survivor.name)}</option>`
+  ).join('');
+  const submitButton = document.getElementById('server-member-submit-btn');
+  submitButton.disabled = !availableSurvivors.length ||
+    survivors.some(survivor => survivor.serverId === server.id);
+  if (!availableSurvivors.length) {
+    serverMemberError.textContent = '転送中エリアに追加できるサバイバーはいません。';
+  } else if (submitButton.disabled) {
+    serverMemberError.textContent = 'このサーバーにはすでにサバイバーがいます。';
+  }
+  serverMemberDialog.showModal();
+  if (availableSurvivors.length && !submitButton.disabled) serverMemberSelect.focus();
+}
+
 function setSurvivorLocation(survivorId, serverId) {
   const movingSurvivor = survivors.find(survivor => survivor.id === survivorId);
-  if (!movingSurvivor) return;
-  if (serverId && !servers.some(server => server.id === serverId)) return;
+  if (!movingSurvivor) return false;
+  if (serverId && !servers.some(server => server.id === serverId)) return false;
   if (serverId && survivors.some(survivor =>
     survivor.id !== survivorId && survivor.serverId === serverId)) {
     setStatus('このサーバーにはすでにサバイバーがいます。先に転送中にしてください。', true);
-    return;
+    return false;
   }
   const updated = survivors.map(survivor =>
     survivor.id === survivorId ? { ...survivor, serverId: serverId || null } : survivor);
@@ -295,8 +332,66 @@ function setSurvivorLocation(survivorId, serverId) {
     survivors = updated;
     render();
     setStatus(serverId ? 'サバイバーを移動しました。' : 'サバイバーを転送中にしました。');
+    return true;
   } catch (error) {
     setStatus(`サバイバーの場所を保存できませんでした: ${error.message}`, true);
+    return false;
+  }
+}
+
+function deleteServer(serverId) {
+  const server = servers.find(item => item.id === serverId);
+  if (!server) return;
+  const mapName = getMapName(server.mapId);
+  const serverTribeIds = new Set(
+    tribes.filter(tribe => tribe.serverId === serverId).map(tribe => tribe.id)
+  );
+  const affectedSurvivorCount = survivors.filter(survivor =>
+    survivor.serverId === serverId ||
+    survivor.tribeIds.some(tribeId => serverTribeIds.has(tribeId))).length;
+  const residentCount = survivors.filter(survivor => survivor.serverId === serverId).length;
+  const deletedTribeCount = serverTribeIds.size;
+  const message = [
+    `${mapName} / サーバー ${server.serverNumber}を削除しますか？`,
+    '',
+    `このサーバーのトライブ ${deletedTribeCount}件と、その所属情報を削除します。`,
+    `このサーバーにいるサバイバー ${residentCount}人の現在地を未設定にします。`,
+    `サバイバー ${affectedSurvivorCount}人の登録情報は残します。`
+  ].join('\n');
+  if (!window.confirm(message)) return;
+
+  try {
+    const data = SurvivorData.deleteServer(serverId);
+    servers = data.servers;
+    tribes = data.tribes;
+    survivors = data.survivors;
+    render();
+    setStatus(`サーバーを削除しました（トライブ ${data.deletedTribeCount}件、影響したサバイバー ${data.affectedSurvivorCount}人）。`);
+  } catch (error) {
+    setStatus(`サーバーを削除できませんでした: ${error.message}`, true);
+  }
+}
+
+function deleteTribe(tribeId) {
+  const tribe = tribes.find(item => item.id === tribeId);
+  if (!tribe) return;
+  const server = servers.find(item => item.id === tribe.serverId);
+  const memberCount = survivors.filter(survivor => survivor.tribeIds.includes(tribeId)).length;
+  const location = server
+    ? `${getMapName(server.mapId)} / サーバー ${server.serverNumber}`
+    : 'サーバー情報なし';
+  if (!window.confirm(
+    `${location}のトライブ「${tribe.name}」を削除しますか？\n\n所属しているサバイバー ${memberCount}人の登録情報は残し、このトライブへの所属だけを解除します。`
+  )) return;
+
+  try {
+    const data = SurvivorData.deleteTribe(tribeId);
+    tribes = data.tribes;
+    survivors = data.survivors;
+    render();
+    setStatus(`トライブを削除しました（所属を解除したサバイバー ${data.affectedSurvivorCount}人）。`);
+  } catch (error) {
+    setStatus(`トライブを削除できませんでした: ${error.message}`, true);
   }
 }
 
@@ -384,6 +479,8 @@ document.getElementById('cancel-survivor-form-btn').addEventListener('click', ()
 document.getElementById('close-survivor-form-btn').addEventListener('click', () => survivorFormDialog.close());
 document.getElementById('cancel-server-form-btn').addEventListener('click', () => serverFormDialog.close());
 document.getElementById('close-server-form-btn').addEventListener('click', () => serverFormDialog.close());
+document.getElementById('cancel-server-member-btn').addEventListener('click', () => serverMemberDialog.close());
+document.getElementById('close-server-member-btn').addEventListener('click', () => serverMemberDialog.close());
 document.getElementById('cancel-tribe-form-btn').addEventListener('click', () => tribeFormDialog.close());
 document.getElementById('close-tribe-form-btn').addEventListener('click', () => tribeFormDialog.close());
 document.getElementById('cancel-tribe-member-btn').addEventListener('click', () => tribeMemberDialog.close());
@@ -452,25 +549,34 @@ survivorDeleteButton.addEventListener('click', () => {
 
 serverForm.addEventListener('submit', event => {
   event.preventDefault();
-  const mapId = serverMapInput.value;
+  const current = servers.find(server => server.id === editingServerId);
+  if (editingServerId && !current) {
+    serverFormError.textContent = '編集するサーバーが見つかりません。';
+    return;
+  }
+  const mapId = current?.mapId || serverMapInput.value;
   const serverNumber = serverNumberInput.value.trim();
   if (!/^\d+$/.test(serverNumber)) {
     serverFormError.textContent = 'サーバー番号は数字で入力してください。';
     serverNumberInput.focus();
     return;
   }
-  if (servers.some(server => server.mapId === mapId &&
+  if (servers.some(server => server.id !== editingServerId && server.mapId === mapId &&
     server.serverNumber.trim().toLocaleLowerCase('ja') === serverNumber.toLocaleLowerCase('ja'))) {
     serverFormError.textContent = 'このマップには同じサーバー番号が登録されています。';
     serverNumberInput.focus();
     return;
   }
-  const updated = [...servers, { id: SurvivorData.makeId(), mapId, serverNumber }];
+  const updated = current
+    ? servers.map(server => server.id === current.id ? { ...server, serverNumber } : server)
+    : [...servers, { id: SurvivorData.makeId(), mapId, serverNumber }];
   try {
     SurvivorData.saveServers(updated);
     servers = updated;
     serverFormDialog.close();
-    setStatus('サーバーを追加しました。');
+    serverMapInput.disabled = false;
+    editingServerId = null;
+    setStatus(current ? 'サーバー番号を更新しました。' : 'サーバーを追加しました。');
     render();
   } catch (error) {
     serverFormError.textContent = `サーバーを保存できませんでした: ${error.message}`;
@@ -528,7 +634,43 @@ tribeMemberForm.addEventListener('submit', event => {
   }
 });
 
+serverMemberForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const server = servers.find(item => item.id === addingMemberServerId);
+  const selectedSurvivor = survivors.find(item => item.id === serverMemberSelect.value);
+  if (!server || !selectedSurvivor || selectedSurvivor.serverId) {
+    serverMemberError.textContent = '転送中エリアのサバイバーを選択してください。';
+    return;
+  }
+  if (setSurvivorLocation(selectedSurvivor.id, server.id)) {
+    serverMemberDialog.close();
+  } else {
+    serverMemberError.textContent = 'サバイバーをサーバーに追加できませんでした。';
+  }
+});
+
 document.addEventListener('click', event => {
+  const transferButton = event.target.closest('[data-action="transfer"]');
+  if (transferButton) {
+    setSurvivorLocation(transferButton.dataset.survivorId, null);
+    return;
+  }
+  const addServerMemberButton = event.target.closest('[data-action="add-server-member"]');
+  if (addServerMemberButton) {
+    openServerMemberDialog(addServerMemberButton.dataset.serverId);
+    return;
+  }
+  const deleteServerButton = event.target.closest('[data-action="delete-server"]');
+  if (deleteServerButton) {
+    deleteServer(deleteServerButton.dataset.serverId);
+    return;
+  }
+  const editServerButton = event.target.closest('[data-action="edit-server"]');
+  if (editServerButton) {
+    const server = servers.find(item => item.id === editServerButton.dataset.serverId);
+    if (server) openServerForm(server);
+    return;
+  }
   const removeTribeMemberButton = event.target.closest('[data-action="remove-tribe-member"]');
   if (removeTribeMemberButton) {
     setSurvivorTribe(
@@ -547,6 +689,11 @@ document.addEventListener('click', event => {
   if (editTribeButton) {
     const tribe = tribes.find(item => item.id === editTribeButton.dataset.tribeId);
     if (tribe) openTribeForm(tribe);
+    return;
+  }
+  const deleteTribeButton = event.target.closest('[data-action="delete-tribe"]');
+  if (deleteTribeButton) {
+    deleteTribe(deleteTribeButton.dataset.tribeId);
     return;
   }
   const editButton = event.target.closest('[data-action="edit"]');
