@@ -71,8 +71,12 @@
 .survivor-view-tabs button:hover, .survivor-detail-tabs button:hover { background: #2a3032; }
 .survivor-view-tabs button.is-active, .survivor-detail-tabs button.is-active { border-color: #34717c; background: #163944; color: #b0e8ed; }
 .survivor-roster-area { display: grid; gap: 10px; margin: 10px 0 18px; padding: 14px; border: 1px dashed #647a80; border-radius: 8px; background: #1b2427; }
+.survivor-roster-area[hidden] { display: none; }
 .survivor-roster-area h2 { margin: 0 0 5px; color: #a6d9df; font-size: 16px; }
 .survivor-roster-area p { margin: 0; color: #9da9ab; font-size: 12px; line-height: 1.5; }
+.survivor-directory-area { padding: 14px; border: 1px solid #333b3d; border-radius: 8px; background: #191c1e; }
+.survivor-directory-area > h2 { margin: 0 0 10px; color: #81c784; font-size: 18px; }
+.survivor-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px; align-items: start; }
 .survivor-card-list, .server-survivors { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; align-items: flex-start; }
 .server-groups { display: grid; gap: 16px; }
 .management-view[hidden], .survivor-detail-panels[hidden] { display: none; }
@@ -123,10 +127,14 @@
 .survivor-card { display: grid; min-width: 130px; max-width: 100%; gap: 4px; padding: 7px; border: 1px solid #41504a; border-radius: 6px; background: #222c26; cursor: grab; }
 .survivor-card:active { cursor: grabbing; }
 .survivor-card.is-dragging { opacity: .45; }
+.survivor-card.is-touch-dragging { opacity: .3; }
+.survivor-touch-preview { position: fixed; z-index: 10000; box-sizing: border-box; pointer-events: none; opacity: .96; transform: translateY(-5px) scale(1.03); box-shadow: 0 10px 24px rgba(0, 0, 0, .6); cursor: grabbing; }
 .survivor-card-name { max-width: 240px; overflow-wrap: anywhere; color: #dce9df; font-size: 13px; }
 .survivor-card-location { color: #98a6a0; font-size: 11px; overflow-wrap: anywhere; }
 .survivor-card-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
 .survivor-card-actions button, .survivor-detail-link { display: inline-flex; box-sizing: border-box; min-height: 22px; align-items: center; justify-content: center; padding: 2px 6px; border: 1px solid #466a50; border-radius: 4px; background: #263d2d; color: #b8e4bf; font: inherit; font-size: 10px; text-align: center; text-decoration: none; }
+.survivor-card-actions .survivor-card-delete-button { border-color: #663333; background: #3a2020; color: #ffaaa3; }
+.survivor-card-actions .survivor-card-delete-button:hover { background: #512929; }
 .survivor-card-actions button:hover, .survivor-detail-link:hover { background: #31523a; }
 .is-drop-target { border-color: #75dcd4 !important; background-color: #203d40 !important; }
 .survivor-detail-location { margin: 0; color: #aab6b8; font-size: 13px; }
