@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asa-sp-shell-v2.0.7';
+const CACHE_NAME = 'asa-sp-shell-v2.0.8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ const APP_SHELL = [
   '../shared/boss_master.js',
   '../shared/maps.js',
   '../shared/tek_engram_category.js',
-  '../shared/version.js?v=2.0.6',
+  '../shared/version.js?v=2.0.8',
   '../shared/colors.js',
   '../shared/colors_ext1.js',
   '../shared/colors_ext2.js',
