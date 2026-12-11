@@ -113,6 +113,7 @@ window.BOSS_MASTER = [
     "name": "マンティコア（Manticore）",
     "isAscension": true,
     "ascensionGroup": "se_manticore",
+    "ascensionGroupBonusRule": "max",
     "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
     "unlockedEngrams": {
       "gamma": [
@@ -523,6 +524,7 @@ window.BOSS_MASTER = [
     "name": "マンティコア（Manticore / Astraeos）",
     "isAscension": true,
     "ascensionGroup": "se_manticore",
+    "ascensionGroupBonusRule": "max",
     "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
     "unlockedEngrams": {
       "gamma": [

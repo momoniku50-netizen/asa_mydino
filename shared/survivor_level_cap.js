@@ -19,12 +19,21 @@
       const clearedLevel = bossClearances[boss.id];
       const bonus = boss.ascensionLevels[clearedLevel] || 0;
       const group = boss.ascensionGroup || boss.id;
-      if (!groups.has(group)) groups.set(group, []);
-      groups.get(group).push(bonus);
+      const groupBonus = groups.get(group) || {
+        bonuses: [],
+        rule: boss.ascensionGroupBonusRule || 'min'
+      };
+      groupBonus.bonuses.push(bonus);
+      if (boss.ascensionGroupBonusRule) {
+        groupBonus.rule = boss.ascensionGroupBonusRule;
+      }
+      groups.set(group, groupBonus);
     });
-    // A shared ascension group awards only the level reached on every member boss.
-    return [...groups.values()].reduce((total, bonuses) =>
-      total + Math.min(...bonuses), 0);
+    // Shared ascension groups default to requiring every member unless configured otherwise.
+    return [...groups.values()].reduce((total, group) =>
+      total + (group.rule === 'max'
+        ? Math.max(...group.bonuses)
+        : Math.min(...group.bonuses)), 0);
   }
 
   function getUnlockBonus(levelUnlocks = {}) {
