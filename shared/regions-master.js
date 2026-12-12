@@ -1,6 +1,18 @@
 // ASA 主要生物の有効カラーリージョン一覧 (0〜5)
 // キーはクライオポッドの () 内の英語名（大文字）に対応
 const ASA_COLOR_REGIONS = {
+      "UMBRA": [0, 1, 2, 3, 4, 5],
+    "LUMINA": [0, 2, 3, 4, 5],
+    "GARGANTAR": [0, 1, 2, 4, 5],
+    "XERANOX": [0, 1, 2, 3, 4, 5],
+    "KHORON": [0, 1, 2, 3, 4, 5],
+    "ZUFFIN": [0, 1, 2, 3, 4, 5],
+    "VITRYON": [0, 1, 2, 3, 4, 5],
+    "SILVANOR": [0, 1, 2, 3, 4, 5],
+    "NANUQO": [0, 1, 2, 3, 4, 5],
+    "PYRAXUS": [0, 1, 2, 3, 4, 5],
+    "QILIN": [0, 1, 2, 3, 4, 5],
+    "DRATHORAK": [0, 1, 2, 3, 4, 5],
   "ARCHELON": [0, 1, 2, 3, 4, 5],
   "DAEODON": [0, 4, 5],
   "PULMONOSCORPIUS": [0, 1, 2, 3, 4, 5],
@@ -160,7 +172,6 @@ const ASA_COLOR_REGIONS = {
   "ELDERCLAW": [0,1,2,3,4,5],
   "ENFORCER": [0,3,5],
   "EURYPTERID": [0,1,2,4,5],
-  "GARGANTAR": [0,1,3,4,5],
   "GIANT BEE": [0,3,5],
   "GIGADESMODUS": [0,1,2,4,5],
   "GLOOM": [0,1,2,4,5],
@@ -171,7 +182,6 @@ const ASA_COLOR_REGIONS = {
   "LAMPREY": [0,1,4,5],
   "LEEDSICHTHYS": [0,3,5],
   "LIOPLEURODON": [0,3,5],
-  "LUMINA": [0,1,2,4,5],
   "MAGMASAUR": [0,3,5],
   "MALWYN": [0,4,5],
   "MANTIS": [0,4,5],
@@ -198,8 +208,7 @@ const ASA_COLOR_REGIONS = {
   "TIDEPUP": [0,1,2,4,5],
   "TITANOBOA": [0,1,2,3,4,5],
   "TITANOMYRMA": [0,1,2,4,5],
-  "TITANOSAUR": [0,4,5],
-  "UMBRA": [0,1,2,3,4,5],
+  "TITANOSAUR": [0,4,5],+
   "VEILWYN": [0,1,2,4,5]
 };
 

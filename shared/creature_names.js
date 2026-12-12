@@ -1,4 +1,16 @@
 const CREATURE_NAMES_BY_ENTITY_ID = new Map([
+    ["Umbra_Character_BP_C", "Umbra"],
+  ["Lumina_Character_BP_C", "Lumina"],
+  ["Gargantar_Character_BP_C", "Gargantar"],
+  ["XWing_Character_BP_C", "Xeranox"],
+  ["DracoHydra_Character_BP_C", "Khoron"],
+  ["DracoPorcupine_Character_BP_C", "Zuffin"],
+  ["ClassicDragon_Crystal_Character_BP_C", "Vitryon"],
+  ["ClassicDragon_Grass_Character_BP_C", "Silvanor"],
+  ["ClassicDragon_Ice_Character_BP_C", "Nanuqo"],
+  ["ClassicDragon_Fire_Character_BP_C", "Pyraxus"],
+  ["Qilin_Character_BP_C", "Qilin"],
+  ["TitanDragon_Character_BP_C", "Drathorak"],
   ["Achatina_Character_BP_C","Achatina"],
   ["Acrocanthosaurus_Character_BP_C","Acrocanthosaurus"],
   ["Allo_Character_BP_C","Allosaurus"],
@@ -300,11 +312,22 @@ const CREATURE_NAMES_BY_ENTITY_ID = new Map([
   ["DevilFox_Character_BP_C","Malwyn"],
   ["SnowMonster_Character_BP_C","Ossidon"],
   ["AngelFox_Character_BP_C","Solwyn"],
-  ["YoungIceFox_DinoCompanion_Character_BP_C","Veilwyn"],
-  ["Gargantar_Character_BP_C","Gargantar"]
+  ["YoungIceFox_DinoCompanion_Character_BP_C","Veilwyn"]
 ]);
 
 const CREATURE_ENTITY_IDS_BY_NAME = new Map([
+    ["umbra", "Umbra_Character_BP_C"],
+  ["lumina", "Lumina_Character_BP_C"],
+  ["gargantar", "Gargantar_Character_BP_C"],
+  ["xeranox", "XWing_Character_BP_C"],
+  ["khoron", "DracoHydra_Character_BP_C"],
+  ["zuffin", "DracoPorcupine_Character_BP_C"],
+  ["vitryon", "ClassicDragon_Crystal_Character_BP_C"],
+  ["silvanor", "ClassicDragon_Grass_Character_BP_C"],
+  ["nanuqo", "ClassicDragon_Ice_Character_BP_C"],
+  ["pyraxus", "ClassicDragon_Fire_Character_BP_C"],
+  ["qilin", "Qilin_Character_BP_C"],
+  ["drathorak", "TitanDragon_Character_BP_C"],
   ["achatina","Achatina_Character_BP_C"],
   ["acrocanthosaurus","Acrocanthosaurus_Character_BP_C"],
   ["allosaurus","Allo_Character_BP_C"],
@@ -606,8 +629,7 @@ const CREATURE_ENTITY_IDS_BY_NAME = new Map([
   ["malwyn","DevilFox_Character_BP_C"],
   ["ossidon","SnowMonster_Character_BP_C"],
   ["solwyn","AngelFox_Character_BP_C"],
-  ["veilwyn","YoungIceFox_DinoCompanion_Character_BP_C"],
-  ["gargantar","Gargantar_Character_BP_C"]
+  ["veilwyn","YoungIceFox_DinoCompanion_Character_BP_C"]
 ]);
 
 function getCreatureEntityIdByName(name) {

@@ -1,5 +1,12 @@
 // 形式: [entityId, [type(0:卵生, 1:胎生), 孵化または妊娠時間(秒/等倍), 成熟時間(秒/等倍)]]
 const BREEDING_MASTER = new Map([
+  ["Umbra_Character_BP_C", [0, 17998, 333333]],
+  ["Lumina_Character_BP_C", [0, 17998, 333333]],
+  ["Gargantar_Character_BP_C", [0, 17998, 333333]],
+  ["ClassicDragon_Grass_Character_BP_C", [0, 17998, 333333]],
+  ["ClassicDragon_Crystal_Character_BP_C", [0, 17998, 333333]],
+  ["Xwing_Character_BP_C", [0, 17998, 333333]],
+  ["DracoPorcupine_Character_BP_C", [0, 17998, 90090]],
   ["Achatina_Character_BP_C", [1, 28571, 333333]],
   ["Acrocanthosaurus_Character_BP_C", [0, 17999, 333333]],
   ["Allo_Character_BP_C", [0, 6000, 166667]],
