@@ -1,5 +1,9 @@
 // 形式: [entityId, [メイン攻撃(左), サブ攻撃(右), 特殊攻撃(Cキー等)...]]
 const BASE_DAMAGE_MASTER = new Map([
+    ["Lumina_Character_BP_C", [35, 50]], // Lumina (噛みつき, ダッシュクロー)
+  ["DracoPorcupine_Character_BP_C", [10]], // Zuffin (基礎攻撃力)
+  ["Qilin_Character_BP_C", [35]], // Qilin (基礎攻撃力)
+  ["TitanDragon_Character_BP_C", [100]], // Drathorak (テイム個体基礎攻撃力)
   ["Achatina_Character_BP_C", [0]], // Achatina (攻撃不可)
   ["Acrocanthosaurus_Character_BP_C", [55, 45, 70]], // Acrocanthosaurus (噛みつき, 踏みつけ, 咆哮/強打)
   ["Allo_Character_BP_C", [35, 25]], // Allosaurus (噛みつき, 出血噛みつき)

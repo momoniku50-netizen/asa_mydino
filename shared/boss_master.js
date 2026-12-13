@@ -632,5 +632,19 @@ window.BOSS_MASTER = [
 "beta": ["TEKヘルメット", "TEKチェストピース", "TEKブーツ", "TEKライフル", "TEK専用ストレージ", "TEKテレポーター（中）"],
 "alpha": ["TEKシールド", "TEKレールガン", "TEKフォースフィールド", "TEKテレポーター（大）", "クローン装置", "レックスのTEKサドル"]
 }
-}
+},
+  {
+    "id": "dt_drathorak",
+    "mapId": "dragontopia",
+    "name": "ドラソラック（Drathorak）",
+    "isAscension": true,
+    "ascensionGroup": "dt_drathorak",
+    "ascensionLevels": { "gamma": 5, "beta": 10, "alpha": 15 },
+    "unlockedEngrams": {
+      "gamma": [], // ※固有TEKエングラム等が判明次第追記
+      "beta": [],
+      "alpha": []
+    }
+  }
+
 ];
