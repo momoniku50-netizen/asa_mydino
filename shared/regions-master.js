@@ -208,7 +208,7 @@ const ASA_COLOR_REGIONS = {
   "TIDEPUP": [0,1,2,4,5],
   "TITANOBOA": [0,1,2,3,4,5],
   "TITANOMYRMA": [0,1,2,4,5],
-  "TITANOSAUR": [0,4,5],+
+  "TITANOSAUR": [0,4,5],
   "VEILWYN": [0,1,2,4,5]
 };
 

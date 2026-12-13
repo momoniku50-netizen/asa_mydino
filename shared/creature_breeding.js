@@ -3,10 +3,14 @@ const BREEDING_MASTER = new Map([
   ["Umbra_Character_BP_C", [0, 17998, 333333]],
   ["Lumina_Character_BP_C", [0, 17998, 333333]],
   ["Gargantar_Character_BP_C", [0, 17998, 333333]],
-  ["ClassicDragon_Grass_Character_BP_C", [0, 17998, 333333]],
-  ["ClassicDragon_Crystal_Character_BP_C", [0, 17998, 333333]],
-  ["Xwing_Character_BP_C", [0, 17998, 333333]],
+  ["XWing_Character_BP_C", [0, 17998, 333333]], // 表記をXWingに統一
+  ["DracoHydra_Character_BP_C", [0, 17998, 333333]], // ※卵生確定・秒数はワイバーン準拠の仮値
   ["DracoPorcupine_Character_BP_C", [0, 17998, 90090]],
+  ["ClassicDragon_Crystal_Character_BP_C", [0, 17998, 333333]],
+  ["ClassicDragon_Grass_Character_BP_C", [0, 17998, 333333]],
+  ["ClassicDragon_Ice_Character_BP_C", [0, 17998, 333333]], // ※卵生確定・秒数は他クラシックドラゴン準拠の仮値
+  ["ClassicDragon_Fire_Character_BP_C", [0, 17998, 333333]], // ※卵生確定・秒数は他クラシックドラゴン準拠の仮値
+  ["Qilin_Character_BP_C", [0, 17998, 333333]], // ※卵生確定・秒数は仮値
   ["Achatina_Character_BP_C", [1, 28571, 333333]],
   ["Acrocanthosaurus_Character_BP_C", [0, 17999, 333333]],
   ["Allo_Character_BP_C", [0, 6000, 166667]],
